@@ -66,6 +66,7 @@ Every change follows these. The user-facing version is
 | `docs/contract-prototype/REPORT.md` | Prototype results, open decisions. Phase write-ups sit next to it. |
 | `docs/contract-prototype/FOLLOWUPS_OTHER_PACKAGES.md` | Findings in GiottoDisk / GiottoData still to assess. |
 | `examples/seurat_comparison/` | Comparison and benchmark scripts with their result tables (Rbuildignored). |
+| `.claude/skills/giotto-integrate/` | How to integrate an external tool (convert, wrap, full integration). Plain Markdown for any agent. When you rename or change a file or function it names, update it; `tests/testthat/test-skill-references.R` fails otherwise. |
 | `DESCRIPTION` `Remotes:` | Authoritative upstream branch pins (see below). |
 
 ## Upstream branch pins
