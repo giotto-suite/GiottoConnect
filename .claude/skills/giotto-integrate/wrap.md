@@ -8,6 +8,7 @@ The tool keeps running its own code. You write one file:
 | `R/tool-nnsvg.R` | R package (Bioconductor), result per feature |
 | `R/tool-cellchat.R` | R package from GitHub, result returned (fits no slot) |
 | `R/tool-ontrac.R` | Python command line tool, results to metadata and enrichment |
+| `R/tool-scrublet.R` | Python package called from R code in a worker session |
 | `R/tool-bayesspace.R` | clustering, labels per cell |
 
 ## Step 1: read the tool (keep it short)
@@ -67,12 +68,22 @@ sentence "If you use it, please cite the original paper".
 
 ## Python tools
 
+Python runs in a worker R session with its own environment, never conda.
+A command line program (as `R/tool-ontrac.R`):
 ```r
-exe <- .tool_python_cli("<pkg>==<version>", module = "<module>", cli = "<cli>")
-.tool_run(exe, args, log_file = tempfile(fileext = ".log"))
+run <- GiottoUtils::py_run_cli("<program>", args = args,
+    requirements = "<pkg>==<version>", python_version = ">=3.10,<3.13",
+    log_file = file.path(out, "<tool>.log"))
 ```
-Write inputs to `tempfile()`, read outputs with `data.table::fread()`. Pin the
-version. No conda.
+A Python package used from R code (as `R/tool-scrublet.R`):
+```r
+res <- GiottoUtils::py_run(.<tool>_worker, args = list(path = input_file),
+    requirements = "<pkg>==<version>", name = "<tool>")
+```
+The worker function gets its data only through `args` (pass files, not
+large objects) and reaches packages with `::`. Keep `attr(res, "py_versions")`
+and record it with the param:
+`update_giotto_params(gobject, description = "_<tool>", attachments = list(param = param, py_versions = attr(res, "py_versions")))`.
 
 ## Spatial tools
 

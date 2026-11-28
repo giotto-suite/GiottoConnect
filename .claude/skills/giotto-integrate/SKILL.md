@@ -14,7 +14,7 @@ Is the request "read the raw output files of a technology or instrument"
 (Xenium, CosMx, Visium, a new file format)?
 
 - **Yes:** stop and tell the user. Readers are core Giotto work
-  (`Giotto/R/convenience_*.R`, `GiottoDisk/R/convenience-*.R` and
+  (`../Giotto/R/convenience_*.R`, `../GiottoDisk/R/convenience-*.R` and
   GiottoDisk's `giottodisk-method` skill), not an integration.
 - **No:** go on.
 
@@ -46,19 +46,11 @@ Move up only when a rung's limit is reached:
 - `pitfalls.md`: spatial and disk traps. Check every item before you finish.
 - `environment.md`: how to load test data, install and document.
 
-## Rules for every rung
+## Rules
 
-1. Never add a tool to `Imports`. Check it when the function runs:
-   `package_check("<pkg>", repository = "CRAN")` (or `"Bioc"`,
-   `"github:owner/repo"`).
-2. Credit the original method: its paper in `@references` with `\doi{}`, the
-   sentence "If you use it, please cite the original paper", and a
-   `methodCitation()` method for the param (see `wrap.md`).
-3. Read the giotto object only through accessors (`getExpression()`,
-   `getSpatialLocations()`, ...) and write only through setters. Never use `@`.
-4. Change only the new file(s), `NAMESPACE`, `man/`, `NEWS.md` and tests.
-5. Compare against the original tool on the same input. Keep comparison
-   scripts outside the package (`examples/<tool>_comparison/`).
+The rules are in `AGENTS.md`: the Core rules of this repository, and
+`../Giotto/AGENTS.md` for work in core Giotto. Read them before you start and
+check each one before you finish. The files here add only the steps.
 
 ## Done means
 
