@@ -27,8 +27,9 @@ for the packages it uses when it runs, and says how to install them.
 
 **No python for conversions.** Seurat, AnnData and SpatialExperiment
 conversions run in R; `.h5ad` files are read and written without python.
-Python tools run through reticulate, which installs them into a managed
-environment the first time they run. Conda is never needed.
+Python tools run in a separate R session through reticulate, which installs
+them into a managed environment the first time they run, so tools with
+conflicting requirements can be used side by side. Conda is never needed.
 
 ## Credit
 
@@ -80,7 +81,9 @@ disk-backed objects.
 ## Adding a tool
 
 A new tool follows the pattern of the existing ones (for example
-`R/tool-nnsvg.R` in the package source), in a file of its own:
+`R/tool-nnsvg.R` in the package source), in a file of its own. The tool itself
+goes in `Suggests` of `DESCRIPTION` (a tool only on GitHub gets an install
+hint), never in `Imports`.
 
 1. A `<tool>Param()` constructor and class, with a `methodCitation()` method
    returning the paper as a `utils::bibentry()`.
@@ -99,3 +102,10 @@ g2 <- runMyTool(g)
 checkGiottoMethod(g, g2, slots = "cell_metadata",
     param_class = "myToolParam", fn = "runMyTool", package = "GiottoConnect")
 ```
+
+6. A comparison with the original tool run directly on the same input, kept
+   outside the package (`examples/<tool>_comparison/`), with the difference
+   reported in the pull request.
+
+The pull request adds the tool and nothing else; changes to other tools or
+shared helpers go in a pull request of their own.
