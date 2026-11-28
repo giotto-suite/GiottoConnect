@@ -23,11 +23,13 @@ Every change follows these. The user-facing version is
 **Dependencies**
 
 1. `Imports` holds only what every conversion needs. Ecosystem and tool
-   packages are `Suggests`, checked with `package_check()` when the function
-   runs.
+   packages go in `DESCRIPTION` `Suggests` (a GitHub-only tool gets only the
+   install hint of `package_check(repository = "github:owner/repo")`), and
+   are checked with `package_check()` when the function runs.
 2. Seurat, AnnData and SpatialExperiment conversions need no python. Python
-   tools run through `reticulate::py_require()` (`.tool_python_cli()` in
-   `R/tool-utils.R`), never conda.
+   tools run in a worker session through `GiottoUtils::py_run()` /
+   `py_run_cli()` (a uv environment, never conda); the wrapper records the
+   returned `py_versions` with the param, as `runONTraC()` does.
 
 **Credit**
 
@@ -50,12 +52,18 @@ Every change follows these. The user-facing version is
 8. Nothing is lost silently, and no LLM runs in a conversion (see *Mapping
    engine: invariants*).
 
-**Scale and tests**
+**Scale, tests and scope**
 
 9. Everything works on GiottoDisk-backed objects: conversions stream, and tools
    read through Giotto's accessors and verbs, never through slots.
 10. Every tool passes `checkGiottoMethod()` in its tests, and its tests skip
     cleanly when the tool is not installed.
+11. A tool is compared with the original run directly on the same input; the
+    script goes in `examples/<tool>_comparison/` and the difference is
+    reported in the pull request.
+12. A tool's pull request changes only its own files: `R/tool-<name>.R`, its
+    tests, `man/`, `NAMESPACE`, `NEWS.md` and `DESCRIPTION`. Refactors of other
+    tools or shared helpers go in a pull request of their own.
 
 ## Documentation map
 
@@ -97,9 +105,9 @@ R/
   contract_target_spe.R  SpatialExperiment / SFE target (mapping target `class`), key/semantic checks, comparators
   contract_images.R      images: Giotto extent <-> RGB array + scale factor (origin at the top-left), image hooks
   anndata.R, spatialdata.R, bento.R
-  tool-utils.R           shared helpers for external tool connections (py_require CLI path, run + log)
-  tool-<name>.R          one external tool per file (adr/0008 in GiottoClass): <name>Param, analyzeData
-                         method, run<Tool>(); the tool is checked or installed only when it runs
+  tool-utils.R           shared helpers for the tool connections (.cite_article(), .tool_feats())
+  tool-<name>.R          one external tool per file: <name>Param, a verb method, run<Tool>();
+                         the tool is checked or installed only when it runs
 inst/
   mappings/<id>.yaml (+ <id>.profile.json)   one file per source structure, not per technology
   contract/giotto-contract-<GiottoClass version>.json
