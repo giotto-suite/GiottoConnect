@@ -115,7 +115,7 @@ setMethod("reduceData", signature(x = "ANY", param = "banksyParam"),
 #' \pkg{Banksy} (see [banksyParam()]), stores its PCs as a dimension reduction
 #' (method `"banksy"`) and clusters them into domains (cell metadata `name`):
 #' by default with Giotto's sNN network and Leiden, as
-#' `Giotto::findSpatialDomains(method = "neighborhood")` does with the native
+#' `Giotto::findSpatialDomains(method = "banksy")` does with the native
 #' embedding, so the two can be compared directly.
 #'
 #' The input is expression by default, which is what \pkg{Banksy} is designed

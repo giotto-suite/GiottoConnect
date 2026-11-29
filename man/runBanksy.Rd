@@ -66,7 +66,7 @@ Runs BANKSY (Singhal et al. 2024) through the Bioconductor package
 \pkg{Banksy} (see \code{\link[=banksyParam]{banksyParam()}}), stores its PCs as a dimension reduction
 (method \code{"banksy"}) and clusters them into domains (cell metadata \code{name}):
 by default with Giotto's sNN network and Leiden, as
-\code{Giotto::findSpatialDomains(method = "neighborhood")} does with the native
+\code{Giotto::findSpatialDomains(method = "banksy")} does with the native
 embedding, so the two can be compared directly.
 
 The input is expression by default, which is what \pkg{Banksy} is designed
