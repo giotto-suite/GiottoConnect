@@ -282,8 +282,8 @@ runBayesSpace <- function(gobject, param, spat_unit = NULL, feat_type = NULL,
     feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
         feat_type = feat_type)
 
-    x <- getExpression(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values, output = "matrix")
+    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
+        values = expression_values)
     sl <- getSpatialLocations(gobject, spat_unit = spat_unit,
         name = spat_loc_name, output = "data.table")
     meta <- pDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)

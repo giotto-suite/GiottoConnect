@@ -154,8 +154,8 @@ runScrublet <- function(gobject, spat_unit = NULL, feat_type = NULL,
     feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
         feat_type = feat_type)
 
-    x <- getExpression(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values, output = "matrix")
+    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
+        values = expression_values)
     vmsg(.v = verbose, "runScrublet: running Scrublet on", nrow(x),
         "features and", ncol(x), "cells")
     res <- analyzeData(x, param, verbose = verbose)

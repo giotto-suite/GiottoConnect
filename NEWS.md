@@ -1,6 +1,11 @@
 # GiottoConnect 0.1.0
 
 ## Bug fixes
+- The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,
+  `runMAST()`, `runNnSVG()`, `runScrublet()`, `runSparkX()`) failed on
+  GiottoDisk-backed objects. They now read the values they use into memory
+  with GiottoDisk's `as(<store>, "dgCMatrix")`, only the features they test
+  where they take `feats_to_use` (needs the current GiottoDisk `dev`).
 - `giottoToSeurat()` no longer drops features whose names contain `_` from
   every layer but `counts` and from the feature metadata. Seurat renames `_`
   to `-`; all layers and the feature metadata now get the same names, and

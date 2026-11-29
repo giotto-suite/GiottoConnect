@@ -214,8 +214,8 @@ runMAST <- function(gobject, cluster_column, spat_unit = NULL,
         stop("[runMAST] no cell metadata column(s) ",
             paste(miss, collapse = ", "), call. = FALSE)
     }
-    x <- getExpression(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values, output = "matrix")
+    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
+        values = expression_values)
     meta <- meta[match(colnames(x), meta$cell_ID), ]
     clus <- meta[[cluster_column]]
     covariates <- if (!is.null(adjust_columns)) {

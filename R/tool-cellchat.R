@@ -318,8 +318,8 @@ runCellChat <- function(gobject, cell_type, spat_unit = NULL, feat_type = NULL,
         stop("[runCellChat] no cell metadata column '", cell_type, "'",
             call. = FALSE)
     }
-    x <- getExpression(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values, output = "matrix")
+    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
+        values = expression_values)
     labels <- meta[[cell_type]][match(colnames(x), meta$cell_ID)]
     locs <- NULL
     if (spatial) {
