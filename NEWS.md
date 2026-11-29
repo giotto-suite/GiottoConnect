@@ -12,6 +12,9 @@
   features that would collide after the rename stop the export.
 
 ## Converters
+- `archrToGiotto()` and `createArchRProj()` move here from Giotto
+  (`archrToGiotto()` was Giotto's `createGiottoObjectfromArchR()`); they work
+  as before.
 - `giottoToAnnData()` writes one spatial unit and feature type of a giotto
   object (in memory or GiottoDisk-backed) as an `.h5ad` in scanpy's layout,
   without python (anndataR): normalized values in `X`, counts in
