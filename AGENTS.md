@@ -105,7 +105,7 @@ R/
   contract_target_anndata.R AnnData target: writes an .h5ad (anndataR), key/semantic checks, comparators
   contract_target_spe.R  SpatialExperiment / SFE target (mapping target `class`), key/semantic checks, comparators
   contract_images.R      images: Giotto extent <-> RGB array + scale factor (origin at the top-left), image hooks
-  anndata.R, spatialdata.R, bento.R
+  anndata.R, spatialdata.R, bento.R, archr.R
   tool-utils.R           shared helpers for the tool connections (.cite_article(), .tool_feats())
   tool-<name>.R          one external tool per file: <name>Param, a verb method, run<Tool>();
                          the tool is checked or installed only when it runs
