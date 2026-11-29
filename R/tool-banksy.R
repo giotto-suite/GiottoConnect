@@ -171,12 +171,9 @@ runBanksy <- function(gobject, spat_unit = NULL, feat_type = NULL,
         feat_type = feat_type)
 
     x <- if (input == "expression") {
-        x <- getExpression(gobject, spat_unit = spat_unit,
-            feat_type = feat_type, values = expression_values,
-            output = "matrix")
         feats <- .banksy_feats(gobject, feats_to_use, spat_unit, feat_type)
-        if (is.null(feats)) x else x[intersect(feats, rownames(x)), ,
-            drop = FALSE]
+        .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
+            values = expression_values, feats = feats)
     } else {
         emb <- getDimReduction(gobject, spat_unit = spat_unit,
             feat_type = feat_type, reduction = "cells",

@@ -27,3 +27,14 @@
     }
     sel
 }
+
+# A tool's expression values as an in-memory matrix (features x cells). The
+# tools run their own code in memory; values that are not (a GiottoDisk store)
+# are read in with as(, "dgCMatrix"), after narrowing to `feats` when given.
+.tool_expr <- function(gobject, spat_unit, feat_type, values, feats = NULL) {
+    x <- getExpression(gobject, spat_unit = spat_unit, feat_type = feat_type,
+        values = values, output = "exprObj")[]
+    if (!is.null(feats)) x <- x[intersect(feats, rownames(x)), , drop = FALSE]
+    if (!inherits(x, c("matrix", "Matrix"))) x <- methods::as(x, "dgCMatrix")
+    x
+}

@@ -178,11 +178,10 @@ runNnSVG <- function(gobject, spat_unit = NULL, feat_type = NULL,
     feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
         feat_type = feat_type)
 
-    x <- getExpression(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values, output = "matrix")
     fm <- fDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
-    feats <- .tool_feats(feats_to_use, fm, rownames(x), fn = "runNnSVG")
-    x <- x[feats, , drop = FALSE]
+    feats <- .tool_feats(feats_to_use, fm, fm$feat_ID, fn = "runNnSVG")
+    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
+        values = expression_values, feats = feats)
     n <- ncol(x)
     m <- Matrix::rowMeans(x)
     keep <- (Matrix::rowSums(x^2) - n * m^2) > 1e-12 * n
