@@ -62,6 +62,15 @@
   `validateMapping()`, `repairMapping()`, `profileObject()`, `giottoContract()`.
 
 ## External tools
+- `runMisty()` runs MISTy (Tanevski et al. 2022) through the Bioconductor
+  package mistyR (`mistyParam()` for `analyzeData()`): for each target
+  feature, the R2 explained by the cell itself, its direct neighbours
+  (juxtaview), the tissue around it (paraview) and, optionally, the
+  neighbourhood's cell-type composition, one model per sample with
+  `sample_by`. It stores the R2 in the feature metadata or returns mistyR's
+  result tables. The defaults are those of the native
+  `Giotto::runMultiviewModel()`, so the two can be compared directly; mistyR
+  fits up to 20,000 cells per model. mistyR is in Suggests.
 - `runSparkX()` runs SPARK-X (SPARK package, GitHub) for spatially variable
   genes on counts and stores its combined and Benjamini-Yekutieli adjusted
   p-values as feature metadata (`sparkxParam()` for `analyzeData()`). Use it
