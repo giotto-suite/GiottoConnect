@@ -70,7 +70,10 @@
   `sample_by`. It stores the R2 in the feature metadata or returns mistyR's
   result tables. The defaults are those of the native
   `Giotto::runMultiviewModel()`, so the two can be compared directly; mistyR
-  fits up to 20,000 cells per model. mistyR is in Suggests.
+  fits up to 20,000 cells per model. `param =` takes a `mistyParam()`, e.g.
+  one kept in an object's history. Without `targets` or `feats_to_use`, every
+  feature is modelled up to 10,000; a whole-transcriptome panel stops and
+  asks for a selection. mistyR is in Suggests.
 - `runSparkX()` runs SPARK-X (SPARK package, GitHub) for spatially variable
   genes on counts and stores its combined and Benjamini-Yekutieli adjusted
   p-values as feature metadata (`sparkxParam()` for `analyzeData()`). Use it

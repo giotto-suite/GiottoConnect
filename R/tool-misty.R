@@ -342,12 +342,19 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "mistyParam"),
 #' builds them from the whole slide), and one model is limited to 20,000
 #' cells (see [mistyParam()]).
 #'
+#' There is no `spatial_network_name`: mistyR builds its own neighbourhoods
+#' (a Delaunay triangulation cut at `juxta_radius`, and a paraview over all
+#' cells) and takes no network. To model on a stored Giotto network, use
+#' `Giotto::runMultiviewModel(juxta_network =, para_network =)`.
+#'
 #' **If you use it, please cite the original paper** (see References).
 #' @param gobject giotto object
 #' @param spat_unit,feat_type spatial unit and feature type
 #' @param expression_values expression values to model
 #' @param targets features to model. `NULL` (default): all of
-#'   `feats_to_use`, or all features when both are `NULL`.
+#'   `feats_to_use`, or all features when both are `NULL` and there are at
+#'   most 10,000 (a targeted panel); a whole-transcriptome panel needs a
+#'   selection, e.g. the highly variable genes.
 #' @param feats_to_use features of the intra-, juxta- and paraview, i.e. the
 #'   predictors (a character vector or the name of a logical feature metadata
 #'   column); must include `targets`. `NULL` (default): `targets`.
@@ -359,6 +366,9 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "mistyParam"),
 #' @param juxta_radius,para_l,para_family,para_zoi,coord_scale,model
 #'   see [mistyParam()]
 #' @param bypass_intra,cv_folds,num_trees,min_cells,seed see [mistyParam()]
+#' @param param `NULL` or a [mistyParam()], e.g. one kept in an object's
+#'   history. Given, it is used and the arguments from `juxta_radius` to
+#'   `seed` are ignored.
 #' @param results_folder `NULL` or a folder to keep mistyR's result files
 #' @param name prefix of the feature metadata columns
 #' @param return_gobject logical. Return the giotto object with the results
@@ -391,8 +401,8 @@ runMisty <- function(gobject, spat_unit = NULL, feat_type = NULL,
     para_family = c("gaussian", "exponential", "linear", "constant"),
     para_zoi = 0, coord_scale = 1, model = c("random_forest", "linear"),
     bypass_intra = FALSE, cv_folds = 10L, num_trees = 100L, min_cells = 200L,
-    seed = 42L, results_folder = NULL, name = "misty", return_gobject = TRUE,
-    verbose = NULL) {
+    seed = 42L, param = NULL, results_folder = NULL, name = "misty",
+    return_gobject = TRUE, verbose = NULL) {
     fn <- "[runMisty]"
     checkmate::assert_class(gobject, "giotto")
     checkmate::assert_string(expression_values)
@@ -400,18 +410,33 @@ runMisty <- function(gobject, spat_unit = NULL, feat_type = NULL,
     checkmate::assert_character(feats_to_use, null.ok = TRUE)
     checkmate::assert_string(composition, null.ok = TRUE)
     checkmate::assert_string(sample_by, null.ok = TRUE)
+    checkmate::assert_class(param, "mistyParam", null.ok = TRUE)
     checkmate::assert_string(name)
     checkmate::assert_flag(return_gobject)
-    param <- mistyParam(juxta_radius = juxta_radius, para_l = para_l,
-        para_family = para_family, para_zoi = para_zoi,
-        coord_scale = coord_scale, model = model, bypass_intra = bypass_intra,
-        cv_folds = cv_folds, num_trees = num_trees, min_cells = min_cells,
-        seed = seed)
+    if (is.null(param)) {
+        param <- mistyParam(juxta_radius = juxta_radius, para_l = para_l,
+            para_family = para_family, para_zoi = para_zoi,
+            coord_scale = coord_scale, model = model,
+            bypass_intra = bypass_intra, cv_folds = cv_folds,
+            num_trees = num_trees, min_cells = min_cells, seed = seed)
+    } else {
+        ignored <- intersect(names(match.call()), names(formals(mistyParam)))
+        if (length(ignored)) {
+            warning(fn, " `param` is given, so ",
+                paste0("`", ignored, "`", collapse = ", "), " are ignored",
+                call. = FALSE)
+        }
+    }
     spat_unit <- set_default_spat_unit(gobject, spat_unit = spat_unit)
     feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
         feat_type = feat_type)
 
     fm <- fDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
+    if (is.null(targets) && is.null(feats_to_use) && nrow(fm) > 10000L) {
+        stop(fn, " ", format(nrow(fm), big.mark = ","), " features: choose ",
+            "`targets` or `feats_to_use`, e.g. the highly variable genes ",
+            "(all features are used by default up to 10,000)", call. = FALSE)
+    }
     preds <- if (!is.null(feats_to_use)) {
         .tool_feats(feats_to_use, fm, fm$feat_ID, fn = "runMisty")
     }

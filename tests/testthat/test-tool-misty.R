@@ -88,6 +88,18 @@ test_that("one model is limited to 20,000 cells", {
         "20,000 cells")
 })
 
+test_that("a whole-transcriptome panel needs a feature selection", {
+    ids <- sprintf("c%02d", 1:20)
+    m <- matrix(1, 10001L, 20L,
+        dimnames = list(sprintf("g%05d", seq_len(10001L)), ids))
+    g <- createGiottoObject(
+        expression = list(cell = list(rna = list(normalized = m))),
+        spatial_locs = data.table::data.table(sdimx = seq_len(20),
+            sdimy = rev(seq_len(20)), cell_ID = ids),
+        verbose = FALSE)
+    expect_error(runMisty(g), "10,001 features")
+})
+
 test_that("the planted dependences go to their views", {
     .skip_misty()
     s <- .misty_sim()
@@ -187,6 +199,21 @@ test_that("runMisty stores the R2 and follows the integration rules", {
         param_class = "mistyParam", fn = "runMisty", package = "GiottoConnect")
     expect_error(runMisty(g, feat_type = "prot", targets = "jx",
         feats_to_use = "a"), "must include the targets")
+})
+
+test_that("a mistyParam can be given instead of the settings", {
+    .skip_misty()
+    old <- options(giotto.cite = FALSE)
+    on.exit(options(old))
+    g <- .misty_gobject(.misty_sim())
+    base <- list(feat_type = "prot", targets = c("jx", "px"),
+        feats_to_use = c("a", "b", "jx", "px"), return_gobject = FALSE)
+    p <- mistyParam(model = "linear", para_l = 30)
+    by_args <- do.call(runMisty, c(list(g, model = "linear", para_l = 30),
+        base))
+    expect_equal(do.call(runMisty, c(list(g, param = p), base)), by_args)
+    expect_warning(do.call(runMisty, c(list(g, param = p, num_trees = 5L),
+        base)), "num_trees")
 })
 
 test_that("runMisty gives the same results on a disk-backed object", {

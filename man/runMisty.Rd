@@ -25,6 +25,7 @@ runMisty(
   num_trees = 100L,
   min_cells = 200L,
   seed = 42L,
+  param = NULL,
   results_folder = NULL,
   name = "misty",
   return_gobject = TRUE,
@@ -39,7 +40,9 @@ runMisty(
 \item{expression_values}{expression values to model}
 
 \item{targets}{features to model. \code{NULL} (default): all of
-\code{feats_to_use}, or all features when both are \code{NULL}.}
+\code{feats_to_use}, or all features when both are \code{NULL} and there are at
+most 10,000 (a targeted panel); a whole-transcriptome panel needs a
+selection, e.g. the highly variable genes.}
 
 \item{feats_to_use}{features of the intra-, juxta- and paraview, i.e. the
 predictors (a character vector or the name of a logical feature metadata
@@ -56,6 +59,10 @@ whose counts among the neighbours form two more views}
 \item{juxta_radius, para_l, para_family, para_zoi, coord_scale, model}{see \code{\link[=mistyParam]{mistyParam()}}}
 
 \item{bypass_intra, cv_folds, num_trees, min_cells, seed}{see \code{\link[=mistyParam]{mistyParam()}}}
+
+\item{param}{\code{NULL} or a \code{\link[=mistyParam]{mistyParam()}}, e.g. one kept in an object's
+history. Given, it is used and the arguments from \code{juxta_radius} to
+\code{seed} are ignored.}
 
 \item{results_folder}{\code{NULL} or a folder to keep mistyR's result files}
 
@@ -93,6 +100,11 @@ differences: here mistyR builds its own views (the paraview sums over all
 cells), each sample's views come from its own cells (the native function
 builds them from the whole slide), and one model is limited to 20,000
 cells (see \code{\link[=mistyParam]{mistyParam()}}).
+
+There is no \code{spatial_network_name}: mistyR builds its own neighbourhoods
+(a Delaunay triangulation cut at \code{juxta_radius}, and a paraview over all
+cells) and takes no network. To model on a stored Giotto network, use
+\code{Giotto::runMultiviewModel(juxta_network =, para_network =)}.
 
 \strong{If you use it, please cite the original paper} (see References).
 }
