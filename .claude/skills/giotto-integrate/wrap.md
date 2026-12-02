@@ -40,10 +40,15 @@ Run it twice on a few features without a seed. If results differ, add a
    `spatAutoCorParam`). Only family classes defined in GiottoClass can be
    extended here; GiottoConnect does not import Giotto.
 
-   A clustering tool's method goes on `clusterData`. GiottoClass has no
-   clustering base class yet: until it does, keep `R/tool-bayesspace.R` as it
-   is, but do not copy its `analyzeParam` base for new clustering tools; ask
-   the maintainer.
+   A clustering tool extends `bluster::BlusterParam`, the family every
+   clustering method in the suite shares, keeps its settings in a `param`
+   list slot with `$` / `$<-` methods, and sets its method on `clusterData`
+   (`R/tool-bayesspace.R`).
+
+   To make the tool selectable in a Giotto task command
+   (`spatialAutoCor(param = )`, `findSpatialDomains(param = )`), also add a
+   method on `giotto` that only reads the tool's inputs and returns the
+   table (`R/tool-nnsvg.R`, `R/tool-bayesspace.R`).
 2. **Verb method.**
    `setMethod("analyzeData", signature(x = "<data class>", param = "<name>Param"), ...)`.
    It takes plain data (matrix, data.frame), calls the tool and **returns**

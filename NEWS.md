@@ -14,6 +14,14 @@
   constant-feature filter moved from `runNnSVG()` into the `nnsvgParam`
   method, so every route skips constant features.
 
+- `bayesspaceParam` joins the clustering family, `bluster::BlusterParam`
+  (like Giotto's Leiden, Louvain and HMRF), instead of extending
+  `analyzeParam`. bluster moves to Imports. `clusterData()` has a `giotto`
+  method for it that reads the counts, spot grid and optional reduction, so
+  BayesSpace runs through `Giotto::findSpatialDomains(g, param =
+  bayesspaceParam(q = 7))`. `runBayesSpace()` writes the same results.
+- `checkGiottoMethod()` also accepts `BlusterParam` and `networkParam` Params.
+
 ## Bug fixes
 - The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,
   `runMAST()`, `runNnSVG()`, `runScrublet()`, `runSparkX()`) failed on

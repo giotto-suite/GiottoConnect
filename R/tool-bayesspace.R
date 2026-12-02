@@ -95,8 +95,26 @@ bayesspaceParam <- function(q, platform = c("Visium", "ST", "VisiumHD"),
 }
 
 #' @rdname bayesspaceParam
+#' @importClassesFrom bluster BlusterParam
 #' @exportClass bayesspaceParam
-setClass("bayesspaceParam", contains = "analyzeParam")
+setClass("bayesspaceParam", contains = "BlusterParam",
+    slots = list(param = "list"))
+
+# settings are read and set with `$`, as for the other Params
+#' @rdname bayesspaceParam
+#' @param name setting name
+#' @export
+setMethod("$", signature("bayesspaceParam"), function(x, name) {
+    x@param[[name]]
+})
+
+#' @rdname bayesspaceParam
+#' @param value setting value
+#' @export
+setMethod("$<-", signature("bayesspaceParam"), function(x, name, value) {
+    x@param[[name]] <- value
+    x
+})
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("bayesspaceParam"), function(x, ...) {
@@ -236,6 +254,60 @@ setMethod("clusterData", signature(x = "allMatrix", param = "bayesspaceParam"),
         array_row = best$row, array_col = best$col)
 }
 
+#' @rdname bayesspaceParam
+#' @param spat_unit,feat_type spatial unit and feature type (giotto method)
+#' @param expression_values expression values with the counts (giotto
+#'   method; `NULL` uses `"raw"`)
+#' @param dim_reduction_to_use,dim_reduction_name optional stored dimension
+#'   reduction (cells x dimensions) to cluster on instead of BayesSpace's own
+#'   preprocessing (giotto method)
+#' @param spat_loc_name spatial locations to use (giotto method)
+#' @details On a `giotto` object, `clusterData()` reads the counts, the spot
+#'   grid and the optional reduction and returns the same table. This is how
+#'   `Giotto::findSpatialDomains(g, param = bayesspaceParam(q = 7))` runs
+#'   BayesSpace. [runBayesSpace()] also writes the results to the object.
+#' @export
+setMethod("clusterData", signature(x = "giotto", param = "bayesspaceParam"),
+    function(x, param, spat_unit = NULL, feat_type = NULL,
+    expression_values = NULL, dim_reduction_to_use = NULL,
+    dim_reduction_name = NULL, spat_loc_name = "raw", ...) {
+        inp <- .bayesspace_inputs(x, spat_unit = spat_unit,
+            feat_type = feat_type,
+            expression_values = expression_values %null% "raw",
+            dim_reduction_to_use = dim_reduction_to_use %null% "pca",
+            dim_reduction_name = dim_reduction_name,
+            spat_loc_name = spat_loc_name)
+        clusterData(inp$x, param, spatial_locs = inp$sl, pcs = inp$pcs)
+    }
+)
+
+# BayesSpace's inputs from a giotto object: the counts, the spot grid
+# (array_row / array_col from the cell metadata when present, else the
+# spatial locations) and an optional stored reduction to cluster on.
+.bayesspace_inputs <- function(gobject, spat_unit, feat_type,
+    expression_values, dim_reduction_to_use, dim_reduction_name,
+    spat_loc_name) {
+    spat_unit <- set_default_spat_unit(gobject, spat_unit = spat_unit)
+    feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
+        feat_type = feat_type)
+    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
+        values = expression_values)
+    sl <- getSpatialLocations(gobject, spat_unit = spat_unit,
+        name = spat_loc_name, output = "data.table")
+    meta <- pDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
+    if (all(c("array_row", "array_col") %in% names(meta))) {
+        sl <- meta[, c("cell_ID", "array_row", "array_col"), with = FALSE]
+    }
+    pcs <- NULL
+    if (!is.null(dim_reduction_name)) {
+        pcs <- getDimReduction(gobject, spat_unit = spat_unit,
+            feat_type = feat_type, reduction = "cells",
+            reduction_method = dim_reduction_to_use,
+            name = dim_reduction_name, output = "matrix")
+    }
+    list(x = x, sl = sl, pcs = pcs)
+}
+
 #' @title Run BayesSpace spatial clustering
 #' @name runBayesSpace
 #' @description
@@ -282,25 +354,14 @@ runBayesSpace <- function(gobject, param, spat_unit = NULL, feat_type = NULL,
     feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
         feat_type = feat_type)
 
-    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values)
-    sl <- getSpatialLocations(gobject, spat_unit = spat_unit,
-        name = spat_loc_name, output = "data.table")
-    meta <- pDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
-    if (all(c("array_row", "array_col") %in% names(meta))) {
-        sl <- meta[, c("cell_ID", "array_row", "array_col"), with = FALSE]
-    }
-    pcs <- NULL
-    if (!is.null(dim_reduction_name)) {
-        pcs <- getDimReduction(gobject, spat_unit = spat_unit,
-            feat_type = feat_type, reduction = "cells",
-            reduction_method = "pca", name = dim_reduction_name,
-            output = "matrix")
-    }
+    inp <- .bayesspace_inputs(gobject, spat_unit = spat_unit,
+        feat_type = feat_type, expression_values = expression_values,
+        dim_reduction_to_use = "pca", dim_reduction_name = dim_reduction_name,
+        spat_loc_name = spat_loc_name)
 
     vmsg(.v = verbose, "runBayesSpace: running BayesSpace",
         as.character(utils::packageVersion("BayesSpace")))
-    res <- clusterData(x, param, spatial_locs = sl, pcs = pcs)
+    res <- clusterData(inp$x, param, spatial_locs = inp$sl, pcs = inp$pcs)
 
     new_meta <- data.table::data.table(cell_ID = res$cell_ID)
     new_meta[[name]] <- factor(res$cluster, levels = seq_len(param$q))
