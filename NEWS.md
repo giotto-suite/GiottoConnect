@@ -8,6 +8,11 @@
   `adj.p.value` (nnSVG's `feat_ID`, `LR_stat`, `pval` and `padj`; SPARK-X has
   no single statistic, so `statistic` is `NA`). `runNnSVG()` and
   `runSparkX()` write the same feature metadata columns as before.
+- `analyzeData()` has `giotto` methods for `nnsvgParam` and `sparkxParam`
+  that read the expression, spatial locations and covariates, so the tools
+  run through `Giotto::spatialAutoCor(g, param = nnsvgParam())`. nnSVG's
+  constant-feature filter moved from `runNnSVG()` into the `nnsvgParam`
+  method, so every route skips constant features.
 
 ## Bug fixes
 - The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,

@@ -5,6 +5,7 @@
 \alias{nnsvgParam}
 \alias{nnsvgParam-class}
 \alias{analyzeData,allMatrix,nnsvgParam-method}
+\alias{analyzeData,giotto,nnsvgParam-method}
 \title{nnSVG parameters}
 \usage{
 nnsvgParam(
@@ -15,6 +16,18 @@ nnsvgParam(
 )
 
 \S4method{analyzeData}{allMatrix,nnsvgParam}(x, param, spatial_locs, X = NULL, ...)
+
+\S4method{analyzeData}{giotto,nnsvgParam}(
+  x,
+  param,
+  spat_unit = NULL,
+  feat_type = NULL,
+  expression_values = NULL,
+  spat_loc_name = "raw",
+  feats = NULL,
+  covariates = NULL,
+  ...
+)
 }
 \arguments{
 \item{n_neighbors}{integer, nearest neighbors of the Gaussian process
@@ -40,6 +53,17 @@ order of \code{x}}
 
 \item{X}{\code{NULL} or a covariate model matrix (cells x covariates, with an
 intercept column), e.g. \code{model.matrix(~ cell_type)}}
+
+\item{spat_unit, feat_type}{spatial unit and feature type (giotto method)}
+
+\item{expression_values}{expression values to use (giotto method)}
+
+\item{spat_loc_name}{spatial locations to use (giotto method)}
+
+\item{feats}{features to test: feature IDs or a feature metadata column
+(giotto method); \code{NULL} tests all}
+
+\item{covariates}{cell metadata columns to adjust for (giotto method)}
 }
 \value{
 A \code{nnsvgParam} object.
@@ -64,6 +88,11 @@ nnSVG's other columns follow: the fitted \code{sigma.sq} (spatial variance),
 the statistic).
 \code{mean}, \code{var} and \code{spcov} are computed from \code{x}, as nnSVG does for the
 \code{logcounts} of a \code{SpatialExperiment}.
+
+On a \code{giotto} object, \code{analyzeData()} reads the expression,
+spatial locations and covariates and returns the same table. This is
+how \code{Giotto::spatialAutoCor(g, param = nnsvgParam())} runs nnSVG.
+\code{\link[=runNnSVG]{runNnSVG()}} also writes the results to the feature metadata.
 }
 \examples{
 p <- nnsvgParam(n_neighbors = 5)

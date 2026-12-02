@@ -48,3 +48,24 @@ test_that("runSparkX stores SPARK-X's p-values on the visium mini", {
 test_that("sparkxParam joins the spatAutoCorParam family", {
     expect_true(methods::is(sparkxParam(), "spatAutoCorParam"))
 })
+
+test_that("SPARK-X runs through Giotto's spatialAutoCor(param = )", {
+    expect_true(methods::existsMethod("analyzeData", c("giotto", "sparkxParam")))
+    skip_if(Sys.getenv("GIOTTOCONNECT_TOOL_TESTS") == "",
+        "set GIOTTOCONNECT_TOOL_TESTS to run external tools")
+    skip_if_not_installed("SPARK")
+    skip_if_not_installed("GiottoData")
+    skip_if_not_installed("Giotto")
+    options(giotto.has_conda = FALSE, giotto.use_conda = FALSE,
+        giotto.no_python_warn = TRUE)
+    g <- GiottoData::loadGiottoMini("visium")
+    feats <- head(fDataDT(g)$feat_ID, 30)
+    g2 <- suppressMessages(
+        Giotto::spatialAutoCor(g, param = sparkxParam(), feats = feats))
+    g3 <- suppressMessages(runSparkX(g, feats_to_use = feats))
+    fm2 <- fDataDT(g2)
+    fm3 <- fDataDT(g3)
+    expect_false("sparkx.z" %in% names(fm2))
+    expect_equal(fm2$sparkx.p, fm3$sparkx_pval)
+    expect_equal(fm2$sparkx.padj, fm3$sparkx_padj)
+})

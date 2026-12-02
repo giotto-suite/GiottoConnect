@@ -82,3 +82,28 @@ test_that("nnsvgParam joins the spatAutoCorParam family without its engines", {
         optional = TRUE)
     expect_true(is.null(m) || !identical(m@defined[["param"]], "spatAutoCorParam"))
 })
+
+test_that("nnSVG runs through Giotto's spatialAutoCor(param = )", {
+    expect_true(methods::existsMethod("analyzeData", c("giotto", "nnsvgParam")))
+    skip_if(Sys.getenv("GIOTTOCONNECT_TOOL_TESTS") == "",
+        "set GIOTTOCONNECT_TOOL_TESTS to run external tools")
+    skip_if_not_installed("nnSVG")
+    skip_if_not_installed("GiottoData")
+    skip_if_not_installed("Giotto")
+    options(giotto.has_conda = FALSE, giotto.use_conda = FALSE,
+        giotto.no_python_warn = TRUE)
+    g <- GiottoData::loadGiottoMini("visium")
+    feats <- head(fDataDT(g)$feat_ID, 20)
+    p <- nnsvgParam(n_neighbors = 5)
+    res <- suppressMessages(
+        Giotto::spatialAutoCor(g, param = p, feats = feats,
+            return_gobject = FALSE))
+    expect_true(all(c("feats", "statistic", "p.value", "adj.p.value") %in%
+        names(res)))
+    g2 <- suppressMessages(Giotto::spatialAutoCor(g, param = p, feats = feats))
+    g3 <- suppressMessages(runNnSVG(g, feats_to_use = feats, param = p))
+    fm2 <- fDataDT(g2)
+    fm3 <- fDataDT(g3)
+    expect_equal(fm2$nnsvg.p, fm3$nnSVG_pval)
+    expect_equal(fm2$nnsvg.padj, fm3$nnSVG_padj)
+})

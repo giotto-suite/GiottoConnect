@@ -103,6 +103,32 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "sparkxParam"),
     }
 )
 
+#' @rdname sparkxParam
+#' @param spat_unit,feat_type spatial unit and feature type (giotto method)
+#' @param expression_values expression values to use (giotto method; `NULL`
+#'   uses `"raw"`, the counts SPARK-X expects)
+#' @param spat_loc_name spatial locations to use (giotto method)
+#' @param feats features to test: feature IDs or a feature metadata column
+#'   (giotto method); `NULL` tests all
+#' @param covariates cell metadata columns to adjust for (giotto method)
+#' @details On a `giotto` object, `analyzeData()` reads the expression,
+#'   spatial locations and covariates and returns the same table. This is
+#'   how `Giotto::spatialAutoCor(g, param = sparkxParam())` runs SPARK-X.
+#'   [runSparkX()] also writes the results to the feature metadata.
+#' @export
+setMethod("analyzeData", signature(x = "giotto", param = "sparkxParam"),
+    function(x, param, spat_unit = NULL, feat_type = NULL,
+    expression_values = NULL, spat_loc_name = "raw", feats = NULL,
+    covariates = NULL, ...) {
+        inp <- .tool_spatial_inputs(x, spat_unit = spat_unit,
+            feat_type = feat_type,
+            expression_values = expression_values %null% "raw",
+            spat_loc_name = spat_loc_name, feats_to_use = feats,
+            covariates = covariates, fn = "sparkxParam")
+        analyzeData(inp$x, param, spatial_locs = inp$locs, X = inp$X)
+    }
+)
+
 #' @title Run SPARK-X spatially variable genes
 #' @name runSparkX
 #' @description
@@ -149,31 +175,14 @@ runSparkX <- function(gobject, spat_unit = NULL, feat_type = NULL,
     feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
         feat_type = feat_type)
 
-    fm <- fDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
-    feats <- .tool_feats(feats_to_use, fm, fm$feat_ID, fn = "runSparkX")
-    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values, feats = feats)
-
-    sl <- getSpatialLocations(gobject, spat_unit = spat_unit,
-        name = spat_loc_name, output = "data.table")
-    sl <- sl[match(colnames(x), sl$cell_ID), ]
-    if (anyNA(sl$cell_ID)) {
-        stop("[runSparkX] spatial locations miss some cells", call. = FALSE)
-    }
-    locs <- as.matrix(sl[, c("sdimx", "sdimy"), with = FALSE])
-
-    X <- NULL
-    if (!is.null(covariates)) {
-        meta <- pDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
-        miss <- setdiff(covariates, names(meta))
-        if (length(miss)) {
-            stop("[runSparkX] no cell metadata column(s) ",
-                paste(miss, collapse = ", "), call. = FALSE)
-        }
-        cov <- as.data.frame(meta[match(colnames(x), meta$cell_ID),
-            covariates, with = FALSE])
-        X <- stats::model.matrix(~., data = cov)
-    }
+    inp <- .tool_spatial_inputs(gobject, spat_unit = spat_unit,
+        feat_type = feat_type, expression_values = expression_values,
+        spat_loc_name = spat_loc_name, feats_to_use = feats_to_use,
+        covariates = covariates, fn = "runSparkX")
+    fm <- inp$fm
+    x <- inp$x
+    locs <- inp$locs
+    X <- inp$X
 
     vmsg(.v = verbose, "runSparkX: running SPARK-X",
         as.character(utils::packageVersion("SPARK")), "on", nrow(x),

@@ -96,6 +96,16 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
                 call. = FALSE)
         }
         if (is.null(rownames(x))) rownames(x) <- paste0("feat_", seq_len(nrow(x)))
+        # nnSVG cannot fit a constant feature; those are not tested
+        n <- ncol(x)
+        m <- Matrix::rowMeans(x)
+        keep <- (Matrix::rowSums(x^2) - n * m^2) > 1e-12 * n
+        if (any(!keep)) {
+            message("[nnsvgParam] ", sum(!keep),
+                " constant features are not tested")
+            x <- x[keep, , drop = FALSE]
+        }
+        if (!nrow(x)) stop("[nnsvgParam] no features to test", call. = FALSE)
         if (!is.null(param$seed)) {
             genv <- globalenv()
             old <- genv[[".Random.seed"]]
@@ -117,6 +127,31 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
         data.table::setnames(dt, names(.nnsvg_family_cols),
             .nnsvg_family_cols)
         dt
+    }
+)
+
+#' @rdname nnsvgParam
+#' @param spat_unit,feat_type spatial unit and feature type (giotto method)
+#' @param expression_values expression values to use (giotto method)
+#' @param spat_loc_name spatial locations to use (giotto method)
+#' @param feats features to test: feature IDs or a feature metadata column
+#'   (giotto method); `NULL` tests all
+#' @param covariates cell metadata columns to adjust for (giotto method)
+#' @details On a `giotto` object, `analyzeData()` reads the expression,
+#'   spatial locations and covariates and returns the same table. This is
+#'   how `Giotto::spatialAutoCor(g, param = nnsvgParam())` runs nnSVG.
+#'   [runNnSVG()] also writes the results to the feature metadata.
+#' @export
+setMethod("analyzeData", signature(x = "giotto", param = "nnsvgParam"),
+    function(x, param, spat_unit = NULL, feat_type = NULL,
+    expression_values = NULL, spat_loc_name = "raw", feats = NULL,
+    covariates = NULL, ...) {
+        inp <- .tool_spatial_inputs(x, spat_unit = spat_unit,
+            feat_type = feat_type,
+            expression_values = expression_values %null% "normalized",
+            spat_loc_name = spat_loc_name, feats_to_use = feats,
+            covariates = covariates, fn = "nnsvgParam")
+        analyzeData(inp$x, param, spatial_locs = inp$locs, X = inp$X)
     }
 )
 
@@ -187,45 +222,16 @@ runNnSVG <- function(gobject, spat_unit = NULL, feat_type = NULL,
     feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
         feat_type = feat_type)
 
-    fm <- fDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
-    feats <- .tool_feats(feats_to_use, fm, fm$feat_ID, fn = "runNnSVG")
-    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values, feats = feats)
-    n <- ncol(x)
-    m <- Matrix::rowMeans(x)
-    keep <- (Matrix::rowSums(x^2) - n * m^2) > 1e-12 * n
-    if (any(!keep)) {
-        vmsg(.v = verbose, "runNnSVG:", sum(!keep),
-            "constant features are not tested")
-        x <- x[keep, , drop = FALSE]
-    }
-    if (!nrow(x)) stop("[runNnSVG] no features to test", call. = FALSE)
-
-    sl <- getSpatialLocations(gobject, spat_unit = spat_unit,
-        name = spat_loc_name, output = "data.table")
-    sl <- sl[match(colnames(x), sl$cell_ID), ]
-    if (anyNA(sl$cell_ID)) {
-        stop("[runNnSVG] spatial locations miss some cells", call. = FALSE)
-    }
-    locs <- as.matrix(sl[, c("sdimx", "sdimy"), with = FALSE])
-
-    X <- NULL
-    if (!is.null(covariates)) {
-        meta <- pDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
-        miss <- setdiff(covariates, names(meta))
-        if (length(miss)) {
-            stop("[runNnSVG] no cell metadata column(s) ",
-                paste(miss, collapse = ", "), call. = FALSE)
-        }
-        cov <- as.data.frame(meta[match(colnames(x), meta$cell_ID),
-            covariates, with = FALSE])
-        X <- stats::model.matrix(~., data = cov)
-    }
+    inp <- .tool_spatial_inputs(gobject, spat_unit = spat_unit,
+        feat_type = feat_type, expression_values = expression_values,
+        spat_loc_name = spat_loc_name, feats_to_use = feats_to_use,
+        covariates = covariates, fn = "runNnSVG")
+    fm <- inp$fm
 
     vmsg(.v = verbose, "runNnSVG: running nnSVG",
-        as.character(utils::packageVersion("nnSVG")), "on", nrow(x),
-        "features and", ncol(x), "cells")
-    res <- analyzeData(x, param, spatial_locs = locs, X = X)
+        as.character(utils::packageVersion("nnSVG")), "on", nrow(inp$x),
+        "features and", ncol(inp$x), "cells")
+    res <- analyzeData(inp$x, param, spatial_locs = inp$locs, X = inp$X)
 
     stats <- setdiff(names(res), c("feats", "runtime"))
     out <- data.table::data.table(feat_ID = fm$feat_ID)
