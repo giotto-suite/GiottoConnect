@@ -22,6 +22,11 @@
   bayesspaceParam(q = 7))`. `runBayesSpace()` writes the same results.
 - `checkGiottoMethod()` also accepts `BlusterParam` and `networkParam` Params.
 
+- `mastParam` joins the marker family (`GiottoClass::markersParam-class`)
+  and `cellchatParam` the cell-cell communication family
+  (`GiottoClass::cccParam-class`); needs GiottoClass 0.8.6. Their results
+  are unchanged: these families have no shared result table yet.
+
 ## Bug fixes
 - The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,
   `runMAST()`, `runNnSVG()`, `runScrublet()`, `runSparkX()`) failed on

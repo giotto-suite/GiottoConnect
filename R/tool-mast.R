@@ -43,7 +43,7 @@ mastParam <- function(method = c("bayesglm", "glm", "ridge", "blmer", "glmer"),
 
 #' @rdname mastParam
 #' @exportClass mastParam
-setClass("mastParam", contains = "analyzeParam")
+setClass("mastParam", contains = "markersParam")
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("mastParam"), function(x, ...) {

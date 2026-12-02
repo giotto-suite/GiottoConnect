@@ -37,7 +37,8 @@ Run it twice on a few features without a seed. If results differ, add a
    If GiottoClass has a family for the tool's job, extend the family instead
    of the verb's base class, and return the family's result columns plus the
    tool's own (`R/tool-nnsvg.R` and `R/tool-sparkx.R` extend
-   `spatAutoCorParam`). Only family classes defined in GiottoClass can be
+   `spatAutoCorParam`). `markersParam` (MAST) and `cccParam` (CellChat) have
+   no shared result table yet; their tools return their own columns. Only family classes defined in GiottoClass can be
    extended here; GiottoConnect does not import Giotto.
 
    A clustering tool extends `bluster::BlusterParam`, the family every
