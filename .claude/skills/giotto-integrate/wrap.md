@@ -34,9 +34,16 @@ Run it twice on a few features without a seed. If results differ, add a
    | `clusterData` | one label per cell |
    | `analyzeData` | tables, statistics, anything else |
 
-   For a clustering tool in GiottoConnect, the class still extends
-   `analyzeParam`, but the method is set on `clusterData` (as
-   `R/tool-bayesspace.R` does).
+   If GiottoClass has a family for the tool's job, extend the family instead
+   of the verb's base class, and return the family's result columns plus the
+   tool's own (`R/tool-nnsvg.R` and `R/tool-sparkx.R` extend
+   `spatAutoCorParam`). Only family classes defined in GiottoClass can be
+   extended here; GiottoConnect does not import Giotto.
+
+   A clustering tool's method goes on `clusterData`. GiottoClass has no
+   clustering base class yet: until it does, keep `R/tool-bayesspace.R` as it
+   is, but do not copy its `analyzeParam` base for new clustering tools; ask
+   the maintainer.
 2. **Verb method.**
    `setMethod("analyzeData", signature(x = "<data class>", param = "<name>Param"), ...)`.
    It takes plain data (matrix, data.frame), calls the tool and **returns**

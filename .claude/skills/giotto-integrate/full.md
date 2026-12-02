@@ -13,10 +13,13 @@ Make one pull request per repository, each on its own branch.
 2. **Find the param family.** Look for an existing virtual param that does the
    same job and add a concrete class to it:
    ```sh
-   grep -n 'contains = c("VIRTUAL"' ../Giotto/R/*.R
+   grep -n 'contains = c("VIRTUAL"' ../GiottoClass/R/*.R ../Giotto/R/*.R
    ```
    Examples: `../Giotto/R/pca-param.R`, `../Giotto/R/deconv-param.R`,
-   `../Giotto/R/spatautocor-param.R`.
+   `../Giotto/R/spatautocor-param.R` (its family class is in
+   `../GiottoClass/R/classes-utils.R`). Families that other packages extend
+   live in GiottoClass, without methods; a family method that does one
+   engine's arithmetic goes on that engine's class, never on the family.
    Start a new family only when none fits.
 3. **Write the verb method on plain data** (matrix, data.frame) and the
    `run<Name>()` wrapper. In the wrapper, pass a disk-backed matrix on

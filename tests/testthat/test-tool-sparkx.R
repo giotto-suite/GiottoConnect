@@ -20,9 +20,10 @@ test_that("analyzeData finds a spatial gene", {
     x <- rbind(g1 = stats::rpois(200, 1 + 10 * locs[, 1]),
         g2 = stats::rpois(200, 3))
     res <- analyzeData(x, sparkxParam(), spatial_locs = locs)
-    expect_equal(res$feat_ID, c("g1", "g2"))
-    expect_lt(res$padj[1], 1e-6)
-    expect_gt(res$pval[2], 0.01)
+    expect_equal(res$feats, c("g1", "g2"))
+    expect_true(all(c("statistic", "p.value", "adj.p.value") %in% names(res)))
+    expect_lt(res$adj.p.value[1], 1e-6)
+    expect_gt(res$p.value[2], 0.01)
 })
 
 test_that("runSparkX stores SPARK-X's p-values on the visium mini", {
@@ -42,4 +43,8 @@ test_that("runSparkX stores SPARK-X's p-values on the visium mini", {
     chk <- checkGiottoMethod(g, g2, slots = "feat_metadata",
         param_class = "sparkxParam", fn = "runSparkX", package = "GiottoConnect")
     expect_true(all(chk$pass))
+})
+
+test_that("sparkxParam joins the spatAutoCorParam family", {
+    expect_true(methods::is(sparkxParam(), "spatAutoCorParam"))
 })

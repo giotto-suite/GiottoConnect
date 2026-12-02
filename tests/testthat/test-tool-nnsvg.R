@@ -46,9 +46,9 @@ test_that("analyzeData is reproducible and keeps the caller's random state", {
     a <- analyzeData(x, nnsvgParam(n_neighbors = 5), spatial_locs = locs)
     expect_identical(.Random.seed, before)
     b <- analyzeData(x, nnsvgParam(n_neighbors = 5), spatial_locs = locs)
-    expect_equal(a$LR_stat, b$LR_stat)
-    expect_equal(a$feat_ID, c("g1", "g2"))
-    expect_lt(a$padj[1], 0.05)
+    expect_equal(a$statistic, b$statistic)
+    expect_equal(a$feats, c("g1", "g2"))
+    expect_lt(a$adj.p.value[1], 0.05)
 })
 
 test_that("runNnSVG stores nnSVG's statistics on the visium mini", {
@@ -70,4 +70,15 @@ test_that("runNnSVG stores nnSVG's statistics on the visium mini", {
     chk <- checkGiottoMethod(g, g2, slots = "feat_metadata",
         param_class = "nnsvgParam", fn = "runNnSVG", package = "GiottoConnect")
     expect_true(all(chk$pass))
+})
+
+test_that("nnsvgParam joins the spatAutoCorParam family without its engines", {
+    p <- nnsvgParam()
+    expect_true(methods::is(p, "spatAutoCorParam"))
+    expect_true(methods::is(p, "analyzeParam"))
+    # Giotto's Moran/Geary/binSpect arithmetic is set on its own engines, so
+    # nnsvgParam never inherits it
+    m <- methods::selectMethod("analyzeData", c("ANY", "nnsvgParam"),
+        optional = TRUE)
+    expect_true(is.null(m) || !identical(m@defined[["param"]], "spatAutoCorParam"))
 })

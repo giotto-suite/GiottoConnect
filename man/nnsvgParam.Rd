@@ -54,11 +54,14 @@ install it with \code{BiocManager::install("nnSVG")}.
 }
 \details{
 \code{analyzeData(x, param, spatial_locs, X)} returns a \code{data.table}
-with one row per feature (\code{feat_ID}) and nnSVG's columns: the fitted
-\code{sigma.sq} (spatial variance), \code{tau.sq} (nonspatial variance), \code{phi}
-(length scale), \code{loglik}, \code{runtime}, \code{mean}, \code{var}, \code{spcov} (spatial
-coefficient of variation), \code{prop_sv} (proportion of spatial variance),
-\code{loglik_lm}, \code{LR_stat}, \code{rank} (by \code{LR_stat}), \code{pval} and \code{padj} (BH).
+with one row per feature and the columns of the spatial autocorrelation
+family (\code{GiottoClass::spatAutoCorParam-class}): \code{feats}, \code{statistic}
+(nnSVG's likelihood ratio statistic), \code{p.value} and \code{adj.p.value} (BH).
+nnSVG's other columns follow: the fitted \code{sigma.sq} (spatial variance),
+\code{tau.sq} (nonspatial variance), \code{phi} (length scale), \code{loglik},
+\code{runtime}, \code{mean}, \code{var}, \code{spcov} (spatial coefficient of variation),
+\code{prop_sv} (proportion of spatial variance), \code{loglik_lm} and \code{rank} (by
+the statistic).
 \code{mean}, \code{var} and \code{spcov} are computed from \code{x}, as nnSVG does for the
 \code{logcounts} of a \code{SpatialExperiment}.
 }

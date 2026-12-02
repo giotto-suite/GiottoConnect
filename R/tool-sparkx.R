@@ -40,7 +40,7 @@ sparkxParam <- function(option = c("mixture", "single"), n_cores = 1L) {
 
 #' @rdname sparkxParam
 #' @exportClass sparkxParam
-setClass("sparkxParam", contains = "analyzeParam")
+setClass("sparkxParam", contains = "spatAutoCorParam")
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("sparkxParam"), function(x, ...) {
@@ -63,10 +63,12 @@ setMethod("methodCitation", signature("sparkxParam"), function(x, ...) {
 #'   intercept column), e.g. `model.matrix(~ cell_type)`
 #' @param verbose show SPARK-X's progress messages
 #' @details `analyzeData(x, param, spatial_locs, X)` returns a `data.table`
-#'   with one row per tested feature (`feat_ID`): `pval`, the combined p-value
-#'   over the kernels, and `padj`, adjusted with Benjamini-Yekutieli, as
-#'   SPARK-X reports them. SPARK-X leaves out cells and features without
-#'   counts.
+#'   with one row per tested feature and the columns of the spatial
+#'   autocorrelation family (`GiottoClass::spatAutoCorParam-class`): `feats`,
+#'   `statistic` (`NA`: SPARK-X combines several kernels and reports no single
+#'   statistic), `p.value`, the combined p-value over the kernels, and
+#'   `adj.p.value`, adjusted with Benjamini-Yekutieli, as SPARK-X reports
+#'   them. SPARK-X leaves out cells and features without counts.
 #' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "sparkxParam"),
     function(x, param, spatial_locs, X = NULL, verbose = FALSE, ...) {
@@ -96,8 +98,8 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "sparkxParam"),
             utils::capture.output(res <- run())
         }
         mt <- res$res_mtest
-        data.table::data.table(feat_ID = rownames(mt),
-            pval = mt$combinedPval, padj = mt$adjustedPval)
+        data.table::data.table(feats = rownames(mt), statistic = NA_real_,
+            p.value = mt$combinedPval, adj.p.value = mt$adjustedPval)
     }
 )
 
@@ -179,9 +181,10 @@ runSparkX <- function(gobject, spat_unit = NULL, feat_type = NULL,
     res <- analyzeData(x, param, spatial_locs = locs, X = X)
 
     out <- data.table::data.table(feat_ID = fm$feat_ID)
-    idx <- match(out$feat_ID, res$feat_ID)
-    data.table::set(out, j = paste0(name, "_pval"), value = res$pval[idx])
-    data.table::set(out, j = paste0(name, "_padj"), value = res$padj[idx])
+    idx <- match(out$feat_ID, res$feats)
+    data.table::set(out, j = paste0(name, "_pval"), value = res$p.value[idx])
+    data.table::set(out, j = paste0(name, "_padj"),
+        value = res$adj.p.value[idx])
     gobject <- addFeatMetadata(gobject, spat_unit = spat_unit,
         feat_type = feat_type, new_metadata = out, by_column = TRUE,
         column_feat_ID = "feat_ID")

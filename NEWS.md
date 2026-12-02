@@ -1,5 +1,14 @@
 # GiottoConnect 0.1.0
 
+## Changes
+- `nnsvgParam` and `sparkxParam` join the spatial autocorrelation family
+  (`GiottoClass::spatAutoCorParam-class`, needs GiottoClass 0.8.5), next to
+  Giotto's Moran's I, Geary's C and binSpect. Their `analyzeData()` result
+  now uses the family's columns: `feats`, `statistic`, `p.value` and
+  `adj.p.value` (nnSVG's `feat_ID`, `LR_stat`, `pval` and `padj`; SPARK-X has
+  no single statistic, so `statistic` is `NA`). `runNnSVG()` and
+  `runSparkX()` write the same feature metadata columns as before.
+
 ## Bug fixes
 - The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,
   `runMAST()`, `runNnSVG()`, `runScrublet()`, `runSparkX()`) failed on

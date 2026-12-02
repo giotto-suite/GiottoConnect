@@ -50,7 +50,7 @@ nnsvgParam <- function(n_neighbors = 10L, order = c("AMMD", "Sum_coords"),
 
 #' @rdname nnsvgParam
 #' @exportClass nnsvgParam
-setClass("nnsvgParam", contains = "analyzeParam")
+setClass("nnsvgParam", contains = "spatAutoCorParam")
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
@@ -72,11 +72,14 @@ setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
 #' @param X `NULL` or a covariate model matrix (cells x covariates, with an
 #'   intercept column), e.g. `model.matrix(~ cell_type)`
 #' @details `analyzeData(x, param, spatial_locs, X)` returns a `data.table`
-#'   with one row per feature (`feat_ID`) and nnSVG's columns: the fitted
-#'   `sigma.sq` (spatial variance), `tau.sq` (nonspatial variance), `phi`
-#'   (length scale), `loglik`, `runtime`, `mean`, `var`, `spcov` (spatial
-#'   coefficient of variation), `prop_sv` (proportion of spatial variance),
-#'   `loglik_lm`, `LR_stat`, `rank` (by `LR_stat`), `pval` and `padj` (BH).
+#'   with one row per feature and the columns of the spatial autocorrelation
+#'   family (`GiottoClass::spatAutoCorParam-class`): `feats`, `statistic`
+#'   (nnSVG's likelihood ratio statistic), `p.value` and `adj.p.value` (BH).
+#'   nnSVG's other columns follow: the fitted `sigma.sq` (spatial variance),
+#'   `tau.sq` (nonspatial variance), `phi` (length scale), `loglik`,
+#'   `runtime`, `mean`, `var`, `spcov` (spatial coefficient of variation),
+#'   `prop_sv` (proportion of spatial variance), `loglik_lm` and `rank` (by
+#'   the statistic).
 #'   `mean`, `var` and `spcov` are computed from `x`, as nnSVG does for the
 #'   `logcounts` of a `SpatialExperiment`.
 #' @export
@@ -110,10 +113,16 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
             n_threads = param$n_threads)
         res <- .nnsvg_add_moments(res, x)
         dt <- data.table::as.data.table(res)
-        dt <- cbind(data.table::data.table(feat_ID = rownames(res)), dt)
+        dt <- cbind(data.table::data.table(feats = rownames(res)), dt)
+        data.table::setnames(dt, names(.nnsvg_family_cols),
+            .nnsvg_family_cols)
         dt
     }
 )
+
+# nnSVG's own column names -> the spatAutoCorParam family's columns
+.nnsvg_family_cols <- c(LR_stat = "statistic", pval = "p.value",
+    padj = "adj.p.value")
 
 # mean, var and spcov of each gene, as nnSVG computes them for logcounts
 .nnsvg_add_moments <- function(res, x) {
@@ -218,11 +227,14 @@ runNnSVG <- function(gobject, spat_unit = NULL, feat_type = NULL,
         "features and", ncol(x), "cells")
     res <- analyzeData(x, param, spatial_locs = locs, X = X)
 
-    stats <- setdiff(names(res), c("feat_ID", "runtime"))
+    stats <- setdiff(names(res), c("feats", "runtime"))
     out <- data.table::data.table(feat_ID = fm$feat_ID)
-    idx <- match(out$feat_ID, res$feat_ID)
+    idx <- match(out$feat_ID, res$feats)
     for (s in stats) {
-        col <- paste0(name, "_", gsub(".", "_", s, fixed = TRUE))
+        # the metadata keeps nnSVG's own names (nnSVG_LR_stat, nnSVG_pval, ...)
+        own <- names(.nnsvg_family_cols)[match(s, .nnsvg_family_cols)]
+        own <- if (is.na(own)) s else own
+        col <- paste0(name, "_", gsub(".", "_", own, fixed = TRUE))
         data.table::set(out, j = col, value = res[[s]][idx])
     }
     gobject <- addFeatMetadata(gobject, spat_unit = spat_unit,
