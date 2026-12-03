@@ -25,7 +25,10 @@ Every change follows these. The user-facing version is
 1. `Imports` holds only what every conversion needs. Ecosystem and tool
    packages go in `DESCRIPTION` `Suggests` (a GitHub-only tool gets only the
    install hint of `package_check(repository = "github:owner/repo")`), and
-   are checked with `package_check()` when the function runs.
+   are checked with `package_check()` when the function runs. One stated
+   exception: `bluster`, because clustering tools extend its
+   `BlusterParam` (the suite's clustering family) and a class's parent must
+   be there when the package loads.
 2. Seurat, AnnData and SpatialExperiment conversions need no python. Python
    tools run in a worker session through `GiottoUtils::py_run()` /
    `py_run_cli()` (a uv environment, never conda); the wrapper records the
