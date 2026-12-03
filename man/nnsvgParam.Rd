@@ -15,7 +15,7 @@ nnsvgParam(
   seed = 1L
 )
 
-\S4method{analyzeData}{allMatrix,nnsvgParam}(x, param, spatial_locs, X = NULL, ...)
+\S4method{analyzeData}{allMatrix,nnsvgParam}(x, param, spatial_locs, X = NULL, verbose = TRUE, ...)
 
 \S4method{analyzeData}{giotto,nnsvgParam}(
   x,
@@ -91,7 +91,10 @@ the statistic).
 
 On a \code{giotto} object, \code{analyzeData()} reads the expression,
 spatial locations and covariates and returns the same table. This is
-how \code{Giotto::spatialAutoCor(g, param = nnsvgParam())} runs nnSVG.
+how \code{Giotto::spatialAutoCor(g, param = nnsvgParam())} runs nnSVG. The
+expression of the tested features is held in memory: on a disk-backed
+object, give \code{feats} to read only those (GiottoDisk warns when many are
+read).
 \code{\link[=runNnSVG]{runNnSVG()}} also writes the results to the feature metadata.
 }
 \examples{

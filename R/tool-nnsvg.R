@@ -84,7 +84,7 @@ setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
 #'   `logcounts` of a `SpatialExperiment`.
 #' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
-    function(x, param, spatial_locs, X = NULL, ...) {
+    function(x, param, spatial_locs, X = NULL, verbose = TRUE, ...) {
         package_check("nnSVG", repository = "Bioc")
         spatial_locs <- as.matrix(spatial_locs)[, 1:2, drop = FALSE]
         if (nrow(spatial_locs) != ncol(x)) {
@@ -101,8 +101,8 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
         m <- Matrix::rowMeans(x)
         keep <- (Matrix::rowSums(x^2) - n * m^2) > 1e-12 * n
         if (any(!keep)) {
-            message("[nnsvgParam] ", sum(!keep),
-                " constant features are not tested")
+            vmsg(.v = verbose, "[nnsvgParam]", sum(!keep),
+                "constant features are not tested")
             x <- x[keep, , drop = FALSE]
         }
         if (!nrow(x)) stop("[nnsvgParam] no features to test", call. = FALSE)
@@ -139,7 +139,10 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
 #' @param covariates cell metadata columns to adjust for (giotto method)
 #' @details On a `giotto` object, `analyzeData()` reads the expression,
 #'   spatial locations and covariates and returns the same table. This is
-#'   how `Giotto::spatialAutoCor(g, param = nnsvgParam())` runs nnSVG.
+#'   how `Giotto::spatialAutoCor(g, param = nnsvgParam())` runs nnSVG. The
+#'   expression of the tested features is held in memory: on a disk-backed
+#'   object, give `feats` to read only those (GiottoDisk warns when many are
+#'   read).
 #'   [runNnSVG()] also writes the results to the feature metadata.
 #' @export
 setMethod("analyzeData", signature(x = "giotto", param = "nnsvgParam"),
@@ -231,7 +234,8 @@ runNnSVG <- function(gobject, spat_unit = NULL, feat_type = NULL,
     vmsg(.v = verbose, "runNnSVG: running nnSVG",
         as.character(utils::packageVersion("nnSVG")), "on", nrow(inp$x),
         "features and", ncol(inp$x), "cells")
-    res <- analyzeData(inp$x, param, spatial_locs = inp$locs, X = inp$X)
+    res <- analyzeData(inp$x, param, spatial_locs = inp$locs, X = inp$X,
+        verbose = verbose)
 
     stats <- setdiff(names(res), c("feats", "runtime"))
     out <- data.table::data.table(feat_ID = fm$feat_ID)

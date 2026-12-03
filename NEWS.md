@@ -1,31 +1,34 @@
 # GiottoConnect 0.1.0
 
+## Breaking changes
+- The `analyzeData()` result of `nnsvgParam` and `sparkxParam` uses the
+  spatial autocorrelation family's columns: `feats`, `statistic`, `p.value`
+  and `adj.p.value` instead of nnSVG's `feat_ID`, `LR_stat`, `pval` and
+  `padj` (SPARK-X has no single statistic, so `statistic` is `NA`).
+  `runNnSVG()` and `runSparkX()` write the same feature metadata columns as
+  before.
+
 ## Changes
 - `nnsvgParam` and `sparkxParam` join the spatial autocorrelation family
-  (`GiottoClass::spatAutoCorParam-class`, needs GiottoClass 0.8.5), next to
-  Giotto's Moran's I, Geary's C and binSpect. Their `analyzeData()` result
-  now uses the family's columns: `feats`, `statistic`, `p.value` and
-  `adj.p.value` (nnSVG's `feat_ID`, `LR_stat`, `pval` and `padj`; SPARK-X has
-  no single statistic, so `statistic` is `NA`). `runNnSVG()` and
-  `runSparkX()` write the same feature metadata columns as before.
-- `analyzeData()` has `giotto` methods for `nnsvgParam` and `sparkxParam`
-  that read the expression, spatial locations and covariates, so the tools
-  run through `Giotto::spatialAutoCor(g, param = nnsvgParam())`. nnSVG's
+  (`GiottoClass::spatAutoCorParam-class`), next to Giotto's Moran's I,
+  Geary's C and binSpect. `analyzeData()` has `giotto` methods for them that
+  read the expression, spatial locations and covariates, so the tools run
+  through `Giotto::spatialAutoCor(g, param = nnsvgParam())`. nnSVG's
   constant-feature filter moved from `runNnSVG()` into the `nnsvgParam`
   method, so every route skips constant features.
-
 - `bayesspaceParam` joins the clustering family, `bluster::BlusterParam`
   (like Giotto's Leiden, Louvain and HMRF), instead of extending
-  `analyzeParam`. bluster moves to Imports. `clusterData()` has a `giotto`
-  method for it that reads the counts, spot grid and optional reduction, so
-  BayesSpace runs through `Giotto::findSpatialDomains(g, param =
-  bayesspaceParam(q = 7))`. `runBayesSpace()` writes the same results.
-- `checkGiottoMethod()` also accepts `BlusterParam` and `networkParam` Params.
-
+  `analyzeParam`; bluster is added to Imports for it. `clusterData()` has a
+  `giotto` method for it that reads the counts, spot grid and optional
+  reduction, so BayesSpace runs through `Giotto::findSpatialDomains(g,
+  param = bayesspaceParam(q = 7))`. `runBayesSpace()` writes the same
+  results.
 - `mastParam` joins the marker family (`GiottoClass::markersParam-class`)
   and `cellchatParam` the cell-cell communication family
-  (`GiottoClass::cccParam-class`); needs GiottoClass 0.8.6. Their results
-  are unchanged: these families have no shared result table yet.
+  (`GiottoClass::cccParam-class`). Their results are unchanged: these
+  families have no shared result table yet.
+- Needs GiottoClass 0.8.6, where these family classes are defined.
+- `checkGiottoMethod()` also accepts `BlusterParam` and `networkParam` Params.
 
 ## Bug fixes
 - The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,

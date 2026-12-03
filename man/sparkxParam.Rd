@@ -78,7 +78,10 @@ them. SPARK-X leaves out cells and features without counts.
 
 On a \code{giotto} object, \code{analyzeData()} reads the expression,
 spatial locations and covariates and returns the same table. This is
-how \code{Giotto::spatialAutoCor(g, param = sparkxParam())} runs SPARK-X.
+how \code{Giotto::spatialAutoCor(g, param = sparkxParam())} runs SPARK-X. The
+expression of the tested features is held in memory: on a disk-backed
+object, give \code{feats} to read only those (GiottoDisk warns when many are
+read).
 \code{\link[=runSparkX]{runSparkX()}} also writes the results to the feature metadata.
 }
 \examples{

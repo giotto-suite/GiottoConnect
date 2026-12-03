@@ -90,6 +90,8 @@ test_that("nnSVG runs through Giotto's spatialAutoCor(param = )", {
     skip_if_not_installed("nnSVG")
     skip_if_not_installed("GiottoData")
     skip_if_not_installed("Giotto")
+    skip_if_not("param" %in% names(formals(Giotto::spatialAutoCor)),
+        "the installed Giotto has no spatialAutoCor(param = )")
     options(giotto.has_conda = FALSE, giotto.use_conda = FALSE,
         giotto.no_python_warn = TRUE)
     g <- GiottoData::loadGiottoMini("visium")

@@ -263,7 +263,9 @@ setMethod("clusterData", signature(x = "allMatrix", param = "bayesspaceParam"),
 #'   preprocessing (giotto method)
 #' @param spat_loc_name spatial locations to use (giotto method)
 #' @details On a `giotto` object, `clusterData()` reads the counts, the spot
-#'   grid and the optional reduction and returns the same table. This is how
+#'   grid and the optional reduction and returns the same table. BayesSpace
+#'   preprocesses all counts itself, so on a disk-backed object the whole
+#'   expression is read into memory (GiottoDisk warns with its size). This is how
 #'   `Giotto::findSpatialDomains(g, param = bayesspaceParam(q = 7))` runs
 #'   BayesSpace. [runBayesSpace()] also writes the results to the object.
 #' @export

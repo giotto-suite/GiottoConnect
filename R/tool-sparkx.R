@@ -113,7 +113,10 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "sparkxParam"),
 #' @param covariates cell metadata columns to adjust for (giotto method)
 #' @details On a `giotto` object, `analyzeData()` reads the expression,
 #'   spatial locations and covariates and returns the same table. This is
-#'   how `Giotto::spatialAutoCor(g, param = sparkxParam())` runs SPARK-X.
+#'   how `Giotto::spatialAutoCor(g, param = sparkxParam())` runs SPARK-X. The
+#'   expression of the tested features is held in memory: on a disk-backed
+#'   object, give `feats` to read only those (GiottoDisk warns when many are
+#'   read).
 #'   [runSparkX()] also writes the results to the feature metadata.
 #' @export
 setMethod("analyzeData", signature(x = "giotto", param = "sparkxParam"),

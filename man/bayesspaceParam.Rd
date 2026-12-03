@@ -126,7 +126,9 @@ components clustered) and \code{hvf} (BayesSpace's highly variable features,
 when it preprocessed) hold the intermediate results.
 
 On a \code{giotto} object, \code{clusterData()} reads the counts, the spot
-grid and the optional reduction and returns the same table. This is how
+grid and the optional reduction and returns the same table. BayesSpace
+preprocesses all counts itself, so on a disk-backed object the whole
+expression is read into memory (GiottoDisk warns with its size). This is how
 \code{Giotto::findSpatialDomains(g, param = bayesspaceParam(q = 7))} runs
 BayesSpace. \code{\link[=runBayesSpace]{runBayesSpace()}} also writes the results to the object.
 }
