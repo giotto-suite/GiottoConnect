@@ -87,14 +87,14 @@ test_that("runBayesSpace writes clusters and BayesSpace's PCA", {
     expect_true("bs_giotto_pca" %in% names(GiottoClass::pDataDT(g2)))
 })
 
-test_that("bayesspaceParam is a clustering family member with its own giotto method", {
+test_that("bayesspaceParam is a spatial domain engine with its own giotto method", {
     p <- bayesspaceParam(q = 3)
-    expect_true(methods::is(p, "BlusterParam"))
+    expect_true(methods::is(p, "spatialDomainParam"))
+    expect_false(methods::is(p, "BlusterParam"))
     expect_false(methods::is(p, "analyzeParam"))
     expect_identical(p$q, 3L)
     p$q <- 4L
     expect_identical(p$q, 4L)
-    # the giotto method is more specific than Giotto's clusterData(gAny, BlusterParam)
     m <- methods::selectMethod("clusterData", c("giotto", "bayesspaceParam"))
     expect_identical(as.character(m@defined), c("giotto", "bayesspaceParam"))
 })

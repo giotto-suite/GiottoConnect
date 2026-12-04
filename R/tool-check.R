@@ -100,7 +100,8 @@ checkGiottoMethod <- function(before, after, slots, param_class = NULL,
     }
     is_param <- !is.null(p) && (if (is.null(param_class)) {
         any(vapply(c("analyzeParam", "processParam", "reduceParam",
-            "filterParam", "networkParam", "BlusterParam"),
+            "filterParam", "networkParam", "BlusterParam",
+            "spatialDomainParam"),
             function(cl) methods::is(p, cl), logical(1)))
     } else methods::is(p, param_class))
     add(if (returns) "param on the result" else "param in history", is_param,

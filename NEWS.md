@@ -16,9 +16,9 @@
   through `Giotto::spatialAutoCor(g, param = nnsvgParam())`. nnSVG's
   constant-feature filter moved from `runNnSVG()` into the `nnsvgParam`
   method, so every route skips constant features.
-- `bayesspaceParam` joins the clustering family, `bluster::BlusterParam`
-  (like Giotto's Leiden, Louvain and HMRF), instead of extending
-  `analyzeParam`; bluster is added to Imports for it. `clusterData()` has a
+- `bayesspaceParam` joins the spatial domain family
+  (`GiottoClass::spatialDomainParam-class`, like Giotto's HMRF) instead of
+  extending `analyzeParam`. `clusterData()` has a
   `giotto` method for it that reads the counts, spot grid and optional
   reduction, so BayesSpace runs through `Giotto::findSpatialDomains(g,
   param = bayesspaceParam(q = 7))`. `runBayesSpace()` writes the same
@@ -28,7 +28,8 @@
   (`GiottoClass::cccParam-class`). Their results are unchanged: these
   families have no shared result table yet.
 - Needs GiottoClass 0.8.6, where these family classes are defined.
-- `checkGiottoMethod()` also accepts `BlusterParam` and `networkParam` Params.
+- `checkGiottoMethod()` also accepts `BlusterParam`, `spatialDomainParam` and
+  `networkParam` Params.
 
 ## Bug fixes
 - The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,

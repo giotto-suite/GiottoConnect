@@ -18,7 +18,6 @@ Roxygen: list(markdown = TRUE)
 Imports:
     GiottoClass (>= 0.8.6),
     GiottoUtils (>= 0.2.11),
-    bluster,
     data.table (>= 1.14.0),
     Matrix,
     methods,

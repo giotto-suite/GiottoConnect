@@ -4,8 +4,6 @@
 \name{bayesspaceParam}
 \alias{bayesspaceParam}
 \alias{bayesspaceParam-class}
-\alias{$,bayesspaceParam-method}
-\alias{$<-,bayesspaceParam-method}
 \alias{clusterData,allMatrix,bayesspaceParam-method}
 \alias{clusterData,giotto,bayesspaceParam-method}
 \title{BayesSpace parameters}
@@ -30,10 +28,6 @@ bayesspaceParam(
   beta = 0.01,
   seed = 1234L
 )
-
-\S4method{$}{bayesspaceParam}(x, name)
-
-\S4method{$}{bayesspaceParam}(x, name) <- value
 
 \S4method{clusterData}{allMatrix,bayesspaceParam}(x, param, spatial_locs, pcs = NULL, ...)
 
@@ -84,10 +78,6 @@ uses BayesSpace's defaults}
 leaves the random state alone}
 
 \item{x}{count matrix, features x cells (dense or sparse)}
-
-\item{name}{setting name}
-
-\item{value}{setting value}
 
 \item{spatial_locs}{\code{data.frame} with \code{cell_ID} and either the array grid
 positions \code{array_row}, \code{array_col} or the coordinates \code{sdimx}, \code{sdimy}

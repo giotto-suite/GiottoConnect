@@ -41,10 +41,11 @@ Run it twice on a few features without a seed. If results differ, add a
    no shared result table yet; their tools return their own columns. Only family classes defined in GiottoClass can be
    extended here; GiottoConnect does not import Giotto.
 
-   A clustering tool extends `bluster::BlusterParam`, the family every
-   clustering method in the suite shares, keeps its settings in a `param`
-   list slot with `$` / `$<-` methods, and sets its method on `clusterData`
-   (`R/tool-bayesspace.R`).
+   A spatial domain tool (labels that use the spatial network or grid)
+   extends `spatialDomainParam`, which carries the `param` list and the
+   `$` / `$<-` accessors, and sets its method on `clusterData`
+   (`R/tool-bayesspace.R`). A clustering tool without the spatial context
+   extends `bluster::BlusterParam`.
 
    To make the tool selectable in a Giotto task command
    (`spatialAutoCor(param = )`, `findSpatialDomains(param = )`), also add a

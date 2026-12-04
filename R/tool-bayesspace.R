@@ -2,9 +2,9 @@
 # runs its own code; this file builds a SingleCellExperiment from a giotto
 # object (counts, array grid positions, optionally a stored PCA), runs
 # BayesSpace's spatialPreprocess() and spatialCluster(), and writes the spatial
-# clusters to cell metadata (adr/0008 in GiottoClass). GiottoClass has no
-# clustering param class, so the param extends analyzeParam for its `$`
-# accessors and dispatches on clusterData().
+# clusters to cell metadata (adr/0008 in GiottoClass). The param is an engine
+# of GiottoClass's spatial domain family (`spatialDomainParam`), which carries
+# the `$` accessors, and dispatches on clusterData().
 
 #' @title BayesSpace parameters
 #' @name bayesspaceParam
@@ -95,26 +95,8 @@ bayesspaceParam <- function(q, platform = c("Visium", "ST", "VisiumHD"),
 }
 
 #' @rdname bayesspaceParam
-#' @importClassesFrom bluster BlusterParam
 #' @exportClass bayesspaceParam
-setClass("bayesspaceParam", contains = "BlusterParam",
-    slots = list(param = "list"))
-
-# settings are read and set with `$`, as for the other Params
-#' @rdname bayesspaceParam
-#' @param name setting name
-#' @export
-setMethod("$", signature("bayesspaceParam"), function(x, name) {
-    x@param[[name]]
-})
-
-#' @rdname bayesspaceParam
-#' @param value setting value
-#' @export
-setMethod("$<-", signature("bayesspaceParam"), function(x, name, value) {
-    x@param[[name]] <- value
-    x
-})
+setClass("bayesspaceParam", contains = "spatialDomainParam")
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("bayesspaceParam"), function(x, ...) {
