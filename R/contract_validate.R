@@ -226,8 +226,8 @@ print.giottoValidation <- function(x, ...) {
 
     # every expression matrix of a feature type should be indexed by the
     # features of that type
-    ex <- GiottoClass::list_expression(g)
-    ex <- ex[ex$spat_unit == "cell", , drop = FALSE]
+    ex <- GiottoClass::objManifest(g, slots = "expression", spat_unit = "cell",
+        output = "data.table")
     for (i in seq_len(nrow(ex))) {
         ft <- ex$feat_type[i]
         fm <- tryCatch(GiottoClass::fDataDT(g, spat_unit = "cell", feat_type = ft)$feat_ID,
@@ -249,7 +249,8 @@ print.giottoValidation <- function(x, ...) {
     if (!is.na(profile$n_feat)) {
         # features of every feature type; more than the source counts (e.g.
         # raw/X genes beyond var) lose nothing
-        fts <- unique(GiottoClass::list_expression(g)$feat_type)
+        fts <- unique(GiottoClass::objManifest(g, slots = "expression",
+            output = "data.table")$feat_type)
         n_all <- sum(vapply(fts, function(ft) length(GiottoClass::featIDs(g, feat_type = ft)),
             integer(1)))
         lvl <- if (n_all >= profile$n_feat) "OK" else "WARN"
@@ -285,15 +286,15 @@ print.giottoValidation <- function(x, ...) {
         out$add("coord_units", "locs", lvl, sprintf("coordinate range %.3g: %s", rng, msg))
     }
 
-    dr <- GiottoClass::list_dim_reductions(g)
+    dr <- GiottoClass::objManifest(g, slots = "dimension_reduction", output = "data.table")
     for (i in seq_len(NROW(dr))) {
         m <- GiottoClass::getDimReduction(g, spat_unit = dr$spat_unit[i], feat_type = dr$feat_type[i],
-            reduction_method = dr$dim_type[i], name = dr$name[i], output = "matrix")
+            reduction_method = dr$reduction_method[i], name = dr$name[i], output = "matrix")
         lvl <- if (nrow(m) == length(cells_expr) && all(rownames(m) %in% cells_expr)) "OK" else "FAIL"
         out$add("dim_reduction", dr$name[i], lvl, sprintf("%d rows for %d cells", nrow(m),
             length(cells_expr)))
     }
-    nn <- GiottoClass::list_nearest_networks(g)
+    nn <- GiottoClass::objManifest(g, slots = "nn_network", output = "data.table")
     for (i in seq_len(NROW(nn))) {
         e <- GiottoClass::getNearestNetwork(g, spat_unit = nn$spat_unit[i], feat_type = nn$feat_type[i],
             nn_type = nn$nn_type[i], name = nn$name[i], output = "data.table")

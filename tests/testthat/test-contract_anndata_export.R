@@ -41,8 +41,8 @@ test_that("Giotto -> h5ad -> Giotto keeps parts and network names", {
     sl <- GiottoClass::getSpatialLocations(g, output = "data.table")
     sl2 <- GiottoClass::getSpatialLocations(g2, output = "data.table")
     expect_equal(sl2$sdimy[match(sl$cell_ID, sl2$cell_ID)], sl$sdimy)
-    expect_equal(GiottoClass::list_nearest_networks(g2)$name, GiottoClass::list_nearest_networks(g)$name)
-    expect_setequal(GiottoClass::list_dim_reductions(g2)$name, GiottoClass::list_dim_reductions(g)$name)
+    expect_equal(GiottoClass::objManifest(g2, slots = "nn_network", output = "data.table")$name, GiottoClass::objManifest(g, slots = "nn_network", output = "data.table")$name)
+    expect_setequal(GiottoClass::objManifest(g2, slots = "dimension_reduction", output = "data.table")$name, GiottoClass::objManifest(g, slots = "dimension_reduction", output = "data.table")$name)
 })
 
 test_that("a chosen feature type is exported", {
@@ -77,9 +77,9 @@ test_that("the Visium mini round-trips its networks and reductions", {
     suppressWarnings(giottoToAnnData(g, f))
     expect_true(attr(readbackCheck(g, f), "pass"))
     g2 <- suppressWarnings(anndataToGiotto(f))
-    expect_setequal(GiottoClass::list_nearest_networks(g2)$name, c("sNN.pca", "custom_NN"))
-    expect_setequal(GiottoClass::list_spatial_networks(g2)$name, c("Delaunay_network", "spatial_network"))
-    expect_setequal(GiottoClass::list_expression(g2)$name, c("raw", "normalized", "scaled"))
+    expect_setequal(GiottoClass::objManifest(g2, slots = "nn_network", output = "data.table")$name, c("sNN.pca", "custom_NN"))
+    expect_setequal(GiottoClass::objManifest(g2, slots = "spatial_network", output = "data.table")$name, c("Delaunay_network", "spatial_network"))
+    expect_setequal(GiottoClass::objManifest(g2, slots = "expression", output = "data.table")$name, c("raw", "normalized", "scaled"))
     w <- GiottoClass::getNearestNetwork(g, nn_type = "sNN", name = "sNN.pca", output = "data.table")
     w2 <- GiottoClass::getNearestNetwork(g2, nn_type = "sNN", name = "sNN.pca", output = "data.table")
     expect_equal(w2$weight[order(w2$from, w2$to)], w$weight[order(w$from, w$to)])

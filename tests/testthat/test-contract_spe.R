@@ -25,7 +25,7 @@ test_that("a SpatialExperiment converts through spe-basic", {
     raw <- GiottoClass::getExpression(g, values = "raw", output = "matrix")
     counts <- SummarizedExperiment::assay(x, "counts")
     expect_equal(as.matrix(raw)[rownames(counts), colnames(counts)], as.matrix(counts))
-    expect_setequal(GiottoClass::list_expression(g)$name[GiottoClass::list_expression(g)$feat_type == "rna"],
+    expect_setequal(GiottoClass::objManifest(g, slots = "expression", output = "data.table")$name[GiottoClass::objManifest(g, slots = "expression", output = "data.table")$feat_type == "rna"],
         c("raw", "normalized"))
 
     # the control altExp is its own feature type
@@ -41,7 +41,7 @@ test_that("a SpatialExperiment converts through spe-basic", {
     pca <- SingleCellExperiment::reducedDim(x, "PCA")
     expect_equal(unname(d@misc$loadings), unname(attr(pca, "rotation")))
     expect_equal(d@misc$eigenvalues, attr(pca, "varExplained"))
-    expect_setequal(GiottoClass::list_dim_reductions(g)$name, c("pca", "umap"))
+    expect_setequal(GiottoClass::objManifest(g, slots = "dimension_reduction", output = "data.table")$name, c("pca", "umap"))
     expect_true(attr(readbackCheck(x, g), "pass"))
 })
 
@@ -66,14 +66,14 @@ test_that("a SpatialFeatureExperiment brings geometries, transcripts and graphs"
     expect_no_warning(g <- spatialExperimentToGiotto(x))
 
     # control rows of the main matrix are split into their feature types
-    ex <- GiottoClass::list_expression(g)
+    ex <- GiottoClass::objManifest(g, slots = "expression", output = "data.table")
     expect_setequal(unique(ex$feat_type), c("rna", "negprobes", "SystemControl"))
     expect_equal(nrow(GiottoClass::getExpression(g, values = "raw", output = "matrix")), 40L)
     expect_setequal(rownames(GiottoClass::getExpression(g, feat_type = "negprobes", values = "raw",
         output = "matrix")), c("Negative1", "Negative2"))
 
-    expect_equal(GiottoClass::list_spatial_info(g)$spat_info, "cell")
-    expect_setequal(GiottoClass::list_feature_info(g)$feat_info, c("rna", "negprobes", "SystemControl"))
+    expect_equal(GiottoClass::objManifest(g, slots = "spatial_info", output = "data.table")$name, "cell")
+    expect_setequal(GiottoClass::objManifest(g, slots = "feat_info", output = "data.table")$feat_type, c("rna", "negprobes", "SystemControl"))
     np <- GiottoClass::getFeatureInfo(g, feat_type = "negprobes", return_giottoPoints = TRUE)
     expect_equal(nrow(np[]), 12L)
 
