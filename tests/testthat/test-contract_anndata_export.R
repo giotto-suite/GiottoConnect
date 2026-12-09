@@ -85,6 +85,41 @@ test_that("the Visium mini round-trips its networks and reductions", {
     expect_equal(w2$weight[order(w2$from, w2$to)], w$weight[order(w$from, w$to)])
 })
 
+test_that("an nn network's connectivity column is written as its connectivities", {
+    skip_if_not_installed("anndataR")
+    skip_if_not_installed("hdf5r")
+    skip_if_not_installed("GiottoData")
+    g <- suppressWarnings(GiottoData::loadGiottoMini("visium"))
+    g <- suppressWarnings(GiottoClass::createNearestNetwork(g, type = "kNN", k = 10, name = "kNN.pca",
+        verbose = FALSE))
+    nn <- GiottoClass::getNearestNetwork(g, nn_type = "kNN", name = "kNN.pca", output = "data.table")
+    # symmetric per pair, as a connectivity is
+    data.table::set(nn, j = "connectivity", value = 0.9 / (1 + nn$distance))
+    g <- GiottoClass::setNearestNetwork(g, GiottoClass::createNearestNetObj(name = "kNN.pca",
+        nn_type = "kNN", network = nn, spat_unit = "cell", feat_type = "rna"), verbose = FALSE)
+    f <- tempfile(fileext = ".h5ad")
+    suppressWarnings(giottoToAnnData(g, f))
+    expect_true(attr(readbackCheck(g, f), "pass"))
+
+    ad <- anndataR::read_h5ad(f)
+    cm <- ad$obsp[["kNN.pca_connectivities"]]
+    cells <- ad$obs_names
+    expect_true(Matrix::isSymmetric(unname(cm)))
+    expect_equal(cm[cbind(match(nn$from, cells), match(nn$to, cells))], nn$connectivity)
+    expect_equal(ad$uns[["kNN.pca"]]$giotto$connectivities, "connectivity")
+    # a network without the column keeps writing its weights
+    expect_equal(ad$uns[["sNN.pca"]]$giotto$connectivities, "weight")
+
+    g2 <- suppressWarnings(anndataToGiotto(f))
+    nn2 <- GiottoClass::getNearestNetwork(g2, nn_type = "kNN", name = "kNN.pca", output = "data.table")
+    at <- match(paste(nn$from, nn$to), paste(nn2$from, nn2$to))
+    expect_equal(nn2$connectivity[at], nn$connectivity)
+    expect_equal(nn2$weight, 1 / (1 + nn2$distance))
+    s1 <- GiottoClass::getNearestNetwork(g, nn_type = "sNN", name = "sNN.pca", output = "data.table")
+    s2 <- GiottoClass::getNearestNetwork(g2, nn_type = "sNN", name = "sNN.pca", output = "data.table")
+    expect_equal(s2$weight[order(s2$from, s2$to)], s1$weight[order(s1$from, s1$to)])
+})
+
 test_that("matrices with named dimnames are written with plain ids", {
     m <- Matrix::Matrix(matrix(1:6, 2, dimnames = list(c(a = "g1", b = "g2"), c(x = "c1", y = "c2", z = "c3"))),
         sparse = TRUE)

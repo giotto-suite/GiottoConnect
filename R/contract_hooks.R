@@ -18,7 +18,7 @@
     anndata_distances_to_nn = list(
         fn = function(node, params, ctx) .hook_distances_to_nn(node, params, ctx),
         packages = c("hdf5r", "Matrix"),
-        description = "AnnData obsp kNN distances -> nearest-neighbour edges; name and k from the scanpy neighbors record"
+        description = "AnnData obsp kNN distances (+ connectivities) -> nearest-neighbour edges with a connectivity column; name and k from the uns neighbors record"
     ),
     seurat_reduction_misc = list(
         fn = function(node, params, ctx) .hook_seurat_reduction_misc(node, params, ctx),
@@ -333,7 +333,8 @@ hookRegistry <- function() {
 # scanpy version, so k is counted. The uns record whose distances_key names
 # this matrix gives the space: use_rep, else X_pca when n_pcs != 0 and there
 # are more than 50 variables (scanpy's choice), else X. The network is named
-# "kNN.<space>" (X_ prefix dropped).
+# "kNN.<space>" (X_ prefix dropped). Its connectivities, UMAP's fuzzy graph,
+# are Giotto's `connectivity` column; the weight stays distance-based.
 .hook_distances_to_nn <- function(node, params, ctx) {
     m <- methods::as(node, "CsparseMatrix")
     ids <- rownames(m)
@@ -345,17 +346,25 @@ hookRegistry <- function() {
     h5 <- .h5ad_open(.h5ad_path(ctx$x))
     on.exit(h5$close_all())
     rec <- .h5ad_neighbors_record(h5, key)
+    conn <- if (!is.null(rec$connectivities_key) &&
+        .h5ad_exists(h5, paste0("obsp/", rec$connectivities_key))) {
+        .h5ad_obsp(h5, paste0("obsp/", rec$connectivities_key))[cbind(tr$i, tr$j)]
+    }
     if (!is.null(rec$giotto)) {
-        # written by giottoToAnnData(): name, type and weights as in Giotto
-        if (!is.null(rec$connectivities_key) && .h5ad_exists(h5, paste0("obsp/", rec$connectivities_key))) {
-            w <- .h5ad_obsp(h5, paste0("obsp/", rec$connectivities_key))
-            edges$weight <- w[cbind(tr$i, tr$j)]
+        # written by giottoToAnnData(): name, type, and the column its
+        # connectivities hold (weight in files written before it said)
+        col <- as.character(rec$giotto$connectivities %null% "weight")
+        if (!is.null(conn)) data.table::set(edges, j = col, value = conn)
+        if (identical(col, "connectivity")) {
+            ctx$add_loss("recovered_from_parameters", "weight",
+                "weight recomputed as 1 / (1 + distance); obsp connectivities hold the connectivity column")
         }
         ctx$add_loss("recovered_from_parameters", "name", sprintf("%s %s from the uns/%s record",
             rec$giotto$type, rec$giotto$name, rec$key))
         return(.hook_result(edges, to = list(nn_type = as.character(rec$giotto$type),
             name = as.character(rec$giotto$name))))
     }
+    if (!is.null(conn)) edges$connectivity <- conn
     k <- stats::median(tabulate(tr$i, nbins = nrow(m)))
     if (is.null(rec)) {
         name <- paste0("kNN.", key)

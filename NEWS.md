@@ -1,6 +1,10 @@
 # GiottoConnect 0.1.0
 
 ## Bug fixes
+- AnnData neighbour graphs keep their connectivities. `anndataToGiotto()` reads
+  `obsp` connectivities into the kNN network's `connectivity` column instead of
+  dropping them, and `giottoToAnnData()` writes a network's `connectivity`
+  column there, where it has one, instead of its distance-based weights.
 - The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,
   `runMAST()`, `runNnSVG()`, `runScrublet()`, `runSparkX()`) failed on
   GiottoDisk-backed objects. They now read the values they use into memory

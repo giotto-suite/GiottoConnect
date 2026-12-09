@@ -124,7 +124,7 @@ lossy:
   - { kind: dropped, path: "spatial_info", note: "polygons have no AnnData slot" }
   - { kind: dropped, path: "feat_info", note: "transcript points have no AnnData slot" }
   - { kind: dropped, path: "spatial_enrichment", note: "enrichment results are not carried over yet" }
-  - { kind: estimated, field: connectivities, note: "obsp connectivities hold Giotto edge weights, not UMAP connectivities" }
+  - { kind: estimated, field: connectivities, note: "obsp connectivities hold a network's edge weights unless it has a connectivity column (createNetwork(include_connectivity = TRUE)), which is UMAP's" }
 
 # one spatial unit and feature type per conversion (spat_unit / feat_type)
 out_of_scope:
