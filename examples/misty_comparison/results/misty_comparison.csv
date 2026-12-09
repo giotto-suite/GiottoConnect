@@ -1,0 +1,37 @@
+data,comparison,table,rows,matched,column,na_mismatch,max_abs_diff
+simulation,random_forest runMisty vs mistyR directly,improvements.stats,42,42,mean,0,0
+simulation,random_forest runMisty vs mistyR directly,contributions.stats,21,21,mean,0,0
+simulation,random_forest runMisty vs mistyR directly,contributions.stats,21,21,p.mean,0,0
+simulation,random_forest runMisty vs mistyR directly,importances.aggregated,147,147,Importance,0,0
+simulation,random_forest runMisty vs runMultiviewModel,improvements.stats,42,42,mean,0,0.0581
+simulation,random_forest runMisty vs runMultiviewModel,contributions.stats,21,21,mean,0,0.00306
+simulation,random_forest runMisty vs runMultiviewModel,contributions.stats,21,21,p.mean,0,0.026
+simulation,random_forest runMisty vs runMultiviewModel,importances.aggregated,147,147,Importance,0,0.0482
+simulation,"random_forest runMisty vs runMultiviewModel, untruncated paraview",improvements.stats,42,42,mean,0,0.0581
+simulation,"random_forest runMisty vs runMultiviewModel, untruncated paraview",contributions.stats,21,21,mean,0,0.00306
+simulation,"random_forest runMisty vs runMultiviewModel, untruncated paraview",contributions.stats,21,21,p.mean,0,0.026
+simulation,"random_forest runMisty vs runMultiviewModel, untruncated paraview",importances.aggregated,147,147,Importance,0,0.0482
+simulation,linear runMisty vs mistyR directly,improvements.stats,42,42,mean,0,0
+simulation,linear runMisty vs mistyR directly,contributions.stats,21,21,mean,0,0
+simulation,linear runMisty vs mistyR directly,contributions.stats,21,21,p.mean,0,0
+simulation,linear runMisty vs mistyR directly,importances.aggregated,147,147,Importance,0,0
+simulation,linear runMisty vs runMultiviewModel,improvements.stats,42,42,mean,0,6.39e-07
+simulation,linear runMisty vs runMultiviewModel,contributions.stats,21,21,mean,0,6.13e-08
+simulation,linear runMisty vs runMultiviewModel,contributions.stats,21,21,p.mean,0,6.17e-07
+simulation,linear runMisty vs runMultiviewModel,importances.aggregated,147,147,Importance,0,1.01e-06
+simulation,"linear runMisty vs runMultiviewModel, untruncated paraview",improvements.stats,42,42,mean,0,3.73e-13
+simulation,"linear runMisty vs runMultiviewModel, untruncated paraview",contributions.stats,21,21,mean,0,4.82e-15
+simulation,"linear runMisty vs runMultiviewModel, untruncated paraview",contributions.stats,21,21,p.mean,0,2.48e-14
+simulation,"linear runMisty vs runMultiviewModel, untruncated paraview",importances.aggregated,147,147,Importance,0,4.22e-14
+simulation,random_forest mistyR vs mistyR on views x (1 + 1e-14),improvements.stats,42,42,mean,0,0.239
+simulation,random_forest mistyR vs mistyR on views x (1 + 1e-14),contributions.stats,21,21,mean,0,0.01
+simulation,random_forest mistyR vs mistyR on views x (1 + 1e-14),contributions.stats,21,21,p.mean,0,0.113
+simulation,random_forest mistyR vs mistyR on views x (1 + 1e-14),importances.aggregated,147,147,Importance,0,0.233
+visium mini (624 spots),"random_forest runMisty vs runMultiviewModel, untruncated paraview",improvements.stats,60,60,mean,0,4.5e-13
+visium mini (624 spots),"random_forest runMisty vs runMultiviewModel, untruncated paraview",contributions.stats,30,30,mean,0,1.3e-14
+visium mini (624 spots),"random_forest runMisty vs runMultiviewModel, untruncated paraview",contributions.stats,30,30,p.mean,0,6.42e-14
+visium mini (624 spots),"random_forest runMisty vs runMultiviewModel, untruncated paraview",importances.aggregated,300,300,Importance,0,1.37e-13
+visium mini (624 spots),"linear runMisty vs runMultiviewModel, untruncated paraview",improvements.stats,60,60,mean,0,4.94e-13
+visium mini (624 spots),"linear runMisty vs runMultiviewModel, untruncated paraview",contributions.stats,30,30,mean,0,1.23e-14
+visium mini (624 spots),"linear runMisty vs runMultiviewModel, untruncated paraview",contributions.stats,30,30,p.mean,0,2.75e-14
+visium mini (624 spots),"linear runMisty vs runMultiviewModel, untruncated paraview",importances.aggregated,300,300,Importance,0,4.57e-14
