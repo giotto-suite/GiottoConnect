@@ -161,7 +161,8 @@ print.giottoReadback <- function(x, ...) {
         )
     },
     feature_info = function(spec, data, g, n_cells) {
-        have <- GiottoClass::list_feature_info(g)$feat_info
+        have <- GiottoClass::objManifest(g, slots = "feat_info",
+            output = "data.table")$feat_type
         fts <- intersect(unlist(spec$to$feat_type), have)
         pts <- do.call(rbind, lapply(fts, function(ft) {
             p <- GiottoClass::getFeatureInfo(g, feat_type = ft, return_giottoPoints = TRUE)

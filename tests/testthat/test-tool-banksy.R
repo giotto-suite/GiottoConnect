@@ -66,7 +66,7 @@ test_that("signed input warns and the default clustering is Giotto's", {
         "absolute value")
     md <- GiottoClass::pDataDT(g)
     expect_false(anyNA(md$banksy))
-    expect_true("banksy" %in% GiottoClass::list_nearest_networks(g)$name)
+    expect_true("banksy" %in% GiottoClass::objManifest(g, slots = "nn_network", output = "data.table")$name)
     expect_error(runBanksy(fx$g, input = "dim_reduction",
         dimensions_to_use = 50:60), "no stored dimension")
 })

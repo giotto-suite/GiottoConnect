@@ -35,7 +35,7 @@ test_that("giottoToSpatialExperiment writes a SpatialExperiment that converts ba
     raw <- GiottoClass::getExpression(g, values = "raw", output = "matrix")
     raw2 <- GiottoClass::getExpression(g2, values = "raw", output = "matrix")
     expect_equal(as.matrix(raw2[rownames(raw), colnames(raw)]), as.matrix(raw))
-    expect_setequal(GiottoClass::list_dim_reductions(g2)$name, c("pca", "umap"))
+    expect_setequal(GiottoClass::objManifest(g2, slots = "dimension_reduction", output = "data.table")$name, c("pca", "umap"))
     a <- as.data.frame(GiottoClass::getNearestNetwork(g, nn_type = "kNN", name = "kNN.pca", output = "data.table"))
     b <- as.data.frame(GiottoClass::getNearestNetwork(g2, nn_type = "kNN", name = "kNN.pca", output = "data.table"))
     m <- match(paste(a$from, a$to), paste(b$from, b$to))
