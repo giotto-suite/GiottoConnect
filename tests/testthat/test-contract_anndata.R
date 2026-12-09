@@ -64,9 +64,12 @@ test_that("a scanpy file converts through the bundled mapping", {
     expect_equal(nrow(nn), 200L * 5L)
     expect_equal(nn$distance, d[cbind(match(nn$from, fx$cells), match(nn$to, fx$cells))])
     expect_equal(nn$weight, 1 / (1 + nn$distance))
+    # the connectivities partner is kept as the connectivity column
+    expect_equal(nn$connectivity, rep(0.5, nrow(nn)))
 
     l <- mappingProvenance(g)$losses
     expect_match(l$note[startsWith(l$part_id, "nn") & l$field == "name"], "X_pca, 10 PCs")
+    expect_false(any(grepl("connectivities", l$field) & l$kind == "dropped"))
     expect_true(attr(readbackCheck(fx$path, g), "pass"))
 })
 

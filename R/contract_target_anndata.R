@@ -7,7 +7,9 @@
 #   dim_reduction  obsm           obsm/<obsm>; PCA loadings -> varm/PCs,
 #                                 eigenvalues -> uns/pca/variance
 #   nn_network     obsp, nn_type  obsp/<obsp>_distances / _connectivities +
-#   spatial_network obsp            a uns/<obsp> record (scanpy keys + giotto)
+#   spatial_network obsp            a uns/<obsp> record (graph keys + giotto);
+#                                 an nn network's connectivities are its
+#                                 `connectivity` column when it has one
 #   images         library_id     uns/spatial/<library_id>: images/hires and
 #                                 scalefactors (scanpy Visium layout)
 # The conversion record is stored as JSON in uns/giottoConnect.
@@ -59,6 +61,13 @@ setMethod("targetComparators", "anndataTarget", function(target) .RB_COMPARE_ANN
     v[is.na(v)] <- 0
     Matrix::sparseMatrix(i = i[ok], j = j[ok], x = as.numeric(v), dims = c(length(cells), length(cells)),
         dimnames = list(cells, cells))
+}
+
+# a pair's value in both directions, as AnnData connectivities are stored; a
+# kNN holds the pair once when only one cell is the other's neighbour
+.ad_symmetric <- function(m) {
+    tm <- Matrix::t(m)
+    methods::as(m + tm - m * (tm != 0), "generalMatrix")
 }
 
 .ad_table_rows <- function(d, id, cells) {
@@ -131,10 +140,19 @@ setMethod("targetComparators", "anndataTarget", function(target) .RB_COMPARE_ANN
                 dk <- paste0(key, "_distances")
                 ck <- paste0(key, "_connectivities")
                 obsp[[dk]] <- .ad_edges_to_matrix(d, "distance", cells)
-                obsp[[ck]] <- .ad_edges_to_matrix(d, "weight", cells)
+                # <key>_connectivities is read as UMAP's fuzzy neighbour graph: an
+                # nn network's `connectivity` column when it has one, else its weights
+                conn <- if (pp$spec$part == "nn_network" && "connectivity" %in% names(d)) {
+                    "connectivity"
+                } else {
+                    "weight"
+                }
+                obsp[[ck]] <- .ad_edges_to_matrix(d, conn, cells)
+                if (conn == "connectivity") obsp[[ck]] <- .ad_symmetric(obsp[[ck]])
                 uns[[key]] <- list(distances_key = dk, connectivities_key = ck,
                     giotto = list(name = to$name %null% key,
-                        type = if (pp$spec$part == "spatial_network") "spatial" else to$nn_type))
+                        type = if (pp$spec$part == "spatial_network") "spatial" else to$nn_type,
+                        connectivities = conn))
             },
             NULL
         )

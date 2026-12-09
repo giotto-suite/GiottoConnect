@@ -150,7 +150,8 @@ parts:
 
   # every kNN distances matrix (scanpy neighbors, also with key_added); the
   # hook names it kNN.<space> from its uns record, or takes the Giotto name
-  # and type a giottoToAnnData() record holds
+  # and type a giottoToAnnData() record holds. Its connectivities partner
+  # becomes the network's connectivity column
   - id: "nn_{nnk}"
     part: nn_network
     from: nn
@@ -184,5 +185,4 @@ parts:
     to: { name: "{library}" }
 
 lossy:
-  - { kind: dropped, path: "obsp/connectivities", note: "UMAP connectivities; Giotto weights come from distances" }
   - { kind: dropped, path: "uns", note: "unstructured annotations (colours, parameters) are not mapped" }
