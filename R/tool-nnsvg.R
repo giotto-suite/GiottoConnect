@@ -50,7 +50,7 @@ nnsvgParam <- function(n_neighbors = 10L, order = c("AMMD", "Sum_coords"),
 
 #' @rdname nnsvgParam
 #' @exportClass nnsvgParam
-setClass("nnsvgParam", contains = "analyzeParam")
+setClass("nnsvgParam", contains = "spatAutoCorParam")
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
@@ -72,16 +72,19 @@ setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
 #' @param X `NULL` or a covariate model matrix (cells x covariates, with an
 #'   intercept column), e.g. `model.matrix(~ cell_type)`
 #' @details `analyzeData(x, param, spatial_locs, X)` returns a `data.table`
-#'   with one row per feature (`feat_ID`) and nnSVG's columns: the fitted
-#'   `sigma.sq` (spatial variance), `tau.sq` (nonspatial variance), `phi`
-#'   (length scale), `loglik`, `runtime`, `mean`, `var`, `spcov` (spatial
-#'   coefficient of variation), `prop_sv` (proportion of spatial variance),
-#'   `loglik_lm`, `LR_stat`, `rank` (by `LR_stat`), `pval` and `padj` (BH).
+#'   with one row per feature and the columns of the spatial autocorrelation
+#'   family (`GiottoClass::spatAutoCorParam-class`): `feats`, `statistic`
+#'   (nnSVG's likelihood ratio statistic), `p.value` and `adj.p.value` (BH).
+#'   nnSVG's other columns follow: the fitted `sigma.sq` (spatial variance),
+#'   `tau.sq` (nonspatial variance), `phi` (length scale), `loglik`,
+#'   `runtime`, `mean`, `var`, `spcov` (spatial coefficient of variation),
+#'   `prop_sv` (proportion of spatial variance), `loglik_lm` and `rank` (by
+#'   the statistic).
 #'   `mean`, `var` and `spcov` are computed from `x`, as nnSVG does for the
 #'   `logcounts` of a `SpatialExperiment`.
 #' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
-    function(x, param, spatial_locs, X = NULL, ...) {
+    function(x, param, spatial_locs, X = NULL, verbose = TRUE, ...) {
         package_check("nnSVG", repository = "Bioc")
         spatial_locs <- as.matrix(spatial_locs)[, 1:2, drop = FALSE]
         if (nrow(spatial_locs) != ncol(x)) {
@@ -93,6 +96,16 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
                 call. = FALSE)
         }
         if (is.null(rownames(x))) rownames(x) <- paste0("feat_", seq_len(nrow(x)))
+        # nnSVG cannot fit a constant feature; those are not tested
+        n <- ncol(x)
+        m <- Matrix::rowMeans(x)
+        keep <- (Matrix::rowSums(x^2) - n * m^2) > 1e-12 * n
+        if (any(!keep)) {
+            vmsg(.v = verbose, "[nnsvgParam]", sum(!keep),
+                "constant features are not tested")
+            x <- x[keep, , drop = FALSE]
+        }
+        if (!nrow(x)) stop("[nnsvgParam] no features to test", call. = FALSE)
         if (!is.null(param$seed)) {
             genv <- globalenv()
             old <- genv[[".Random.seed"]]
@@ -110,10 +123,44 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
             n_threads = param$n_threads)
         res <- .nnsvg_add_moments(res, x)
         dt <- data.table::as.data.table(res)
-        dt <- cbind(data.table::data.table(feat_ID = rownames(res)), dt)
+        dt <- cbind(data.table::data.table(feats = rownames(res)), dt)
+        data.table::setnames(dt, names(.nnsvg_family_cols),
+            .nnsvg_family_cols)
         dt
     }
 )
+
+#' @rdname nnsvgParam
+#' @param spat_unit,feat_type spatial unit and feature type (giotto method)
+#' @param expression_values expression values to use (giotto method)
+#' @param spat_loc_name spatial locations to use (giotto method)
+#' @param feats features to test: feature IDs or a feature metadata column
+#'   (giotto method); `NULL` tests all
+#' @param covariates cell metadata columns to adjust for (giotto method)
+#' @details On a `giotto` object, `analyzeData()` reads the expression,
+#'   spatial locations and covariates and returns the same table. This is
+#'   how `Giotto::spatialAutoCor(g, param = nnsvgParam())` runs nnSVG. The
+#'   expression of the tested features is held in memory: on a disk-backed
+#'   object, give `feats` to read only those (GiottoDisk warns when many are
+#'   read).
+#'   [runNnSVG()] also writes the results to the feature metadata.
+#' @export
+setMethod("analyzeData", signature(x = "giotto", param = "nnsvgParam"),
+    function(x, param, spat_unit = NULL, feat_type = NULL,
+    expression_values = NULL, spat_loc_name = "raw", feats = NULL,
+    covariates = NULL, ...) {
+        inp <- .tool_spatial_inputs(x, spat_unit = spat_unit,
+            feat_type = feat_type,
+            expression_values = expression_values %null% "normalized",
+            spat_loc_name = spat_loc_name, feats_to_use = feats,
+            covariates = covariates, fn = "nnsvgParam")
+        analyzeData(inp$x, param, spatial_locs = inp$locs, X = inp$X)
+    }
+)
+
+# nnSVG's own column names -> the spatAutoCorParam family's columns
+.nnsvg_family_cols <- c(LR_stat = "statistic", pval = "p.value",
+    padj = "adj.p.value")
 
 # mean, var and spcov of each gene, as nnSVG computes them for logcounts
 .nnsvg_add_moments <- function(res, x) {
@@ -178,51 +225,26 @@ runNnSVG <- function(gobject, spat_unit = NULL, feat_type = NULL,
     feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
         feat_type = feat_type)
 
-    fm <- fDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
-    feats <- .tool_feats(feats_to_use, fm, fm$feat_ID, fn = "runNnSVG")
-    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
-        values = expression_values, feats = feats)
-    n <- ncol(x)
-    m <- Matrix::rowMeans(x)
-    keep <- (Matrix::rowSums(x^2) - n * m^2) > 1e-12 * n
-    if (any(!keep)) {
-        vmsg(.v = verbose, "runNnSVG:", sum(!keep),
-            "constant features are not tested")
-        x <- x[keep, , drop = FALSE]
-    }
-    if (!nrow(x)) stop("[runNnSVG] no features to test", call. = FALSE)
-
-    sl <- getSpatialLocations(gobject, spat_unit = spat_unit,
-        name = spat_loc_name, output = "data.table")
-    sl <- sl[match(colnames(x), sl$cell_ID), ]
-    if (anyNA(sl$cell_ID)) {
-        stop("[runNnSVG] spatial locations miss some cells", call. = FALSE)
-    }
-    locs <- as.matrix(sl[, c("sdimx", "sdimy"), with = FALSE])
-
-    X <- NULL
-    if (!is.null(covariates)) {
-        meta <- pDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
-        miss <- setdiff(covariates, names(meta))
-        if (length(miss)) {
-            stop("[runNnSVG] no cell metadata column(s) ",
-                paste(miss, collapse = ", "), call. = FALSE)
-        }
-        cov <- as.data.frame(meta[match(colnames(x), meta$cell_ID),
-            covariates, with = FALSE])
-        X <- stats::model.matrix(~., data = cov)
-    }
+    inp <- .tool_spatial_inputs(gobject, spat_unit = spat_unit,
+        feat_type = feat_type, expression_values = expression_values,
+        spat_loc_name = spat_loc_name, feats_to_use = feats_to_use,
+        covariates = covariates, fn = "runNnSVG")
+    fm <- inp$fm
 
     vmsg(.v = verbose, "runNnSVG: running nnSVG",
-        as.character(utils::packageVersion("nnSVG")), "on", nrow(x),
-        "features and", ncol(x), "cells")
-    res <- analyzeData(x, param, spatial_locs = locs, X = X)
+        as.character(utils::packageVersion("nnSVG")), "on", nrow(inp$x),
+        "features and", ncol(inp$x), "cells")
+    res <- analyzeData(inp$x, param, spatial_locs = inp$locs, X = inp$X,
+        verbose = verbose)
 
-    stats <- setdiff(names(res), c("feat_ID", "runtime"))
+    stats <- setdiff(names(res), c("feats", "runtime"))
     out <- data.table::data.table(feat_ID = fm$feat_ID)
-    idx <- match(out$feat_ID, res$feat_ID)
+    idx <- match(out$feat_ID, res$feats)
     for (s in stats) {
-        col <- paste0(name, "_", gsub(".", "_", s, fixed = TRUE))
+        # the metadata keeps nnSVG's own names (nnSVG_LR_stat, nnSVG_pval, ...)
+        own <- names(.nnsvg_family_cols)[match(s, .nnsvg_family_cols)]
+        own <- if (is.na(own)) s else own
+        col <- paste0(name, "_", gsub(".", "_", own, fixed = TRUE))
         data.table::set(out, j = col, value = res[[s]][idx])
     }
     gobject <- addFeatMetadata(gobject, spat_unit = spat_unit,

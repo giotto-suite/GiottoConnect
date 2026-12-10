@@ -5,6 +5,7 @@
 \alias{bayesspaceParam}
 \alias{bayesspaceParam-class}
 \alias{clusterData,allMatrix,bayesspaceParam-method}
+\alias{clusterData,giotto,bayesspaceParam-method}
 \title{BayesSpace parameters}
 \usage{
 bayesspaceParam(
@@ -29,6 +30,18 @@ bayesspaceParam(
 )
 
 \S4method{clusterData}{allMatrix,bayesspaceParam}(x, param, spatial_locs, pcs = NULL, ...)
+
+\S4method{clusterData}{giotto,bayesspaceParam}(
+  x,
+  param,
+  spat_unit = NULL,
+  feat_type = NULL,
+  expression_values = NULL,
+  dim_reduction_to_use = NULL,
+  dim_reduction_name = NULL,
+  spat_loc_name = "raw",
+  ...
+)
 }
 \arguments{
 \item{q}{integer, number of clusters (no default in BayesSpace; its
@@ -72,6 +85,17 @@ positions \code{array_row}, \code{array_col} or the coordinates \code{sdimx}, \c
 
 \item{pcs}{optional matrix, cells x dimensions (rownames are cell IDs) to
 cluster on instead of BayesSpace's own preprocessing}
+
+\item{spat_unit, feat_type}{spatial unit and feature type (giotto method)}
+
+\item{expression_values}{expression values with the counts (giotto
+method; \code{NULL} uses \code{"raw"})}
+
+\item{dim_reduction_to_use, dim_reduction_name}{optional stored dimension
+reduction (cells x dimensions) to cluster on instead of BayesSpace's own
+preprocessing (giotto method)}
+
+\item{spat_loc_name}{spatial locations to use (giotto method)}
 }
 \value{
 A \code{bayesspaceParam} object.
@@ -90,6 +114,13 @@ Bioconductor package (\code{BiocManager::install("BayesSpace")}).
 (the initial non-spatial clustering). Its attributes \code{pcs} (the
 components clustered) and \code{hvf} (BayesSpace's highly variable features,
 when it preprocessed) hold the intermediate results.
+
+On a \code{giotto} object, \code{clusterData()} reads the counts, the spot
+grid and the optional reduction and returns the same table. BayesSpace
+preprocesses all counts itself, so on a disk-backed object the whole
+expression is read into memory (GiottoDisk warns with its size). This is how
+\code{Giotto::findSpatialDomains(g, param = bayesspaceParam(q = 7))} runs
+BayesSpace. \code{\link[=runBayesSpace]{runBayesSpace()}} also writes the results to the object.
 }
 \examples{
 p <- bayesspaceParam(q = 7, nrep = 10000)

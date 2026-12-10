@@ -34,9 +34,23 @@ Run it twice on a few features without a seed. If results differ, add a
    | `clusterData` | one label per cell |
    | `analyzeData` | tables, statistics, anything else |
 
-   For a clustering tool in GiottoConnect, the class still extends
-   `analyzeParam`, but the method is set on `clusterData` (as
-   `R/tool-bayesspace.R` does).
+   If GiottoClass has a family for the tool's job, extend the family instead
+   of the verb's base class, and return the family's result columns plus the
+   tool's own (`R/tool-nnsvg.R` and `R/tool-sparkx.R` extend
+   `spatAutoCorParam`). `markersParam` (MAST) and `cccParam` (CellChat) have
+   no shared result table yet; their tools return their own columns. Only family classes defined in GiottoClass can be
+   extended here; GiottoConnect does not import Giotto.
+
+   A spatial domain tool (labels that use the spatial network or grid)
+   extends `spatialDomainParam`, which carries the `param` list and the
+   `$` / `$<-` accessors, and sets its method on `clusterData`
+   (`R/tool-bayesspace.R`). A clustering tool without the spatial context
+   extends `bluster::BlusterParam`.
+
+   To make the tool selectable in a Giotto task command
+   (`spatialAutoCor(param = )`, `findSpatialDomains(param = )`), also add a
+   method on `giotto` that only reads the tool's inputs and returns the
+   table (`R/tool-nnsvg.R`, `R/tool-bayesspace.R`).
 2. **Verb method.**
    `setMethod("analyzeData", signature(x = "<data class>", param = "<name>Param"), ...)`.
    It takes plain data (matrix, data.frame), calls the tool and **returns**

@@ -64,3 +64,8 @@ test_that("runMAST labels comparisons and keeps the best features", {
     expect_false(anyNA(ova$feats))
     expect_true(all(ova$ranking <= 5 | (ova$fdr < 0.001 & ova$coef > 1)))
 })
+
+test_that("mastParam joins the markersParam family", {
+    expect_true(methods::is(mastParam(), "markersParam"))
+    expect_true(methods::is(mastParam(), "analyzeParam"))
+})

@@ -86,3 +86,35 @@ test_that("runBayesSpace writes clusters and BayesSpace's PCA", {
         burn_in = 100), dim_reduction_name = "pca", name = "bs_giotto_pca")
     expect_true("bs_giotto_pca" %in% names(GiottoClass::pDataDT(g2)))
 })
+
+test_that("bayesspaceParam is a spatial domain engine with its own giotto method", {
+    p <- bayesspaceParam(q = 3)
+    expect_true(methods::is(p, "spatialDomainParam"))
+    expect_false(methods::is(p, "BlusterParam"))
+    expect_false(methods::is(p, "analyzeParam"))
+    expect_identical(p$q, 3L)
+    p$q <- 4L
+    expect_identical(p$q, 4L)
+    m <- methods::selectMethod("clusterData", c("giotto", "bayesspaceParam"))
+    expect_identical(as.character(m@defined), c("giotto", "bayesspaceParam"))
+})
+
+test_that("BayesSpace runs through Giotto's findSpatialDomains(param = )", {
+    skip_if(Sys.getenv("GIOTTOCONNECT_TOOL_TESTS") == "",
+        "set GIOTTOCONNECT_TOOL_TESTS to run external tools")
+    skip_if_not_installed("BayesSpace")
+    skip_if_not_installed("GiottoData")
+    skip_if_not_installed("Giotto")
+    skip_if_not("param" %in% names(formals(Giotto::findSpatialDomains)),
+        "the installed Giotto has no findSpatialDomains(param = )")
+    options(giotto.has_conda = FALSE, giotto.use_conda = FALSE,
+        giotto.no_python_warn = TRUE)
+    g <- GiottoData::loadGiottoMini("visium")
+    p <- bayesspaceParam(q = 5, nrep = 1000, burn_in = 100, seed = 1L)
+    g1 <- suppressMessages(Giotto::findSpatialDomains(g, param = p,
+        name = "bs_domain"))
+    g2 <- suppressMessages(runBayesSpace(g, param = p))
+    md1 <- GiottoClass::pDataDT(g1)
+    md2 <- GiottoClass::pDataDT(g2)
+    expect_equal(as.character(md1$bs_domain), as.character(md2$bayesspace))
+})

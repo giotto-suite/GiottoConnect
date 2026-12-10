@@ -5,11 +5,24 @@
 \alias{sparkxParam}
 \alias{sparkxParam-class}
 \alias{analyzeData,allMatrix,sparkxParam-method}
+\alias{analyzeData,giotto,sparkxParam-method}
 \title{SPARK-X parameters}
 \usage{
 sparkxParam(option = c("mixture", "single"), n_cores = 1L)
 
 \S4method{analyzeData}{allMatrix,sparkxParam}(x, param, spatial_locs, X = NULL, verbose = FALSE, ...)
+
+\S4method{analyzeData}{giotto,sparkxParam}(
+  x,
+  param,
+  spat_unit = NULL,
+  feat_type = NULL,
+  expression_values = NULL,
+  spat_loc_name = "raw",
+  feats = NULL,
+  covariates = NULL,
+  ...
+)
 }
 \arguments{
 \item{option}{\code{"mixture"} (SPARK-X's default: the projection kernel, five
@@ -29,6 +42,18 @@ order of \code{x}}
 intercept column), e.g. \code{model.matrix(~ cell_type)}}
 
 \item{verbose}{show SPARK-X's progress messages}
+
+\item{spat_unit, feat_type}{spatial unit and feature type (giotto method)}
+
+\item{expression_values}{expression values to use (giotto method; \code{NULL}
+uses \code{"raw"}, the counts SPARK-X expects)}
+
+\item{spat_loc_name}{spatial locations to use (giotto method)}
+
+\item{feats}{features to test: feature IDs or a feature metadata column
+(giotto method); \code{NULL} tests all}
+
+\item{covariates}{cell metadata columns to adjust for (giotto method)}
 }
 \value{
 A \code{sparkxParam} object.
@@ -44,10 +69,20 @@ of the SPARK package on GitHub, install it with
 }
 \details{
 \code{analyzeData(x, param, spatial_locs, X)} returns a \code{data.table}
-with one row per tested feature (\code{feat_ID}): \code{pval}, the combined p-value
-over the kernels, and \code{padj}, adjusted with Benjamini-Yekutieli, as
-SPARK-X reports them. SPARK-X leaves out cells and features without
-counts.
+with one row per tested feature and the columns of the spatial
+autocorrelation family (\code{GiottoClass::spatAutoCorParam-class}): \code{feats},
+\code{statistic} (\code{NA}: SPARK-X combines several kernels and reports no single
+statistic), \code{p.value}, the combined p-value over the kernels, and
+\code{adj.p.value}, adjusted with Benjamini-Yekutieli, as SPARK-X reports
+them. SPARK-X leaves out cells and features without counts.
+
+On a \code{giotto} object, \code{analyzeData()} reads the expression,
+spatial locations and covariates and returns the same table. This is
+how \code{Giotto::spatialAutoCor(g, param = sparkxParam())} runs SPARK-X. The
+expression of the tested features is held in memory: on a disk-backed
+object, give \code{feats} to read only those (GiottoDisk warns when many are
+read).
+\code{\link[=runSparkX]{runSparkX()}} also writes the results to the feature metadata.
 }
 \examples{
 p <- sparkxParam(option = "single")

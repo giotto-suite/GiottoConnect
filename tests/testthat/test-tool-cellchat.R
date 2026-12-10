@@ -47,3 +47,13 @@ test_that("runCellChat returns CellChat's interactions on the visium mini", {
     expect_equal(attr(res, "cellchat")@options$datatype, "spatial")
     expect_s4_class(attr(res, "param"), "cellchatParam")
 })
+
+test_that("cellchatParam joins the cccParam family without lrmap's methods", {
+    p <- cellchatParam()
+    expect_true(methods::is(p, "cccParam"))
+    # Giotto's giotto-level method is set on lrmapCccParam, so CellChat does
+    # not inherit lrmap's post-processing
+    m <- methods::selectMethod("analyzeData", c("giotto", "cellchatParam"),
+        optional = TRUE)
+    expect_null(m)
+})

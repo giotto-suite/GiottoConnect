@@ -38,3 +38,41 @@
     if (!inherits(x, c("matrix", "Matrix"))) x <- methods::as(x, "dgCMatrix")
     x
 }
+
+# The inputs of a spatially variable feature tool: the feature metadata, the
+# expression of the tested features (a disk store reads only those), the
+# spatial locations in the expression's cell order, and an optional covariate
+# model matrix. Shared by the run*() wrappers and their giotto-level
+# analyzeData() methods.
+.tool_spatial_inputs <- function(gobject, spat_unit, feat_type,
+    expression_values, spat_loc_name, feats_to_use, covariates, fn) {
+    spat_unit <- set_default_spat_unit(gobject, spat_unit = spat_unit)
+    feat_type <- set_default_feat_type(gobject, spat_unit = spat_unit,
+        feat_type = feat_type)
+    fm <- fDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
+    feats <- .tool_feats(feats_to_use, fm, fm$feat_ID, fn = fn)
+    x <- .tool_expr(gobject, spat_unit = spat_unit, feat_type = feat_type,
+        values = expression_values, feats = feats)
+
+    sl <- getSpatialLocations(gobject, spat_unit = spat_unit,
+        name = spat_loc_name, output = "data.table")
+    sl <- sl[match(colnames(x), sl$cell_ID), ]
+    if (anyNA(sl$cell_ID)) {
+        stop("[", fn, "] spatial locations miss some cells", call. = FALSE)
+    }
+    locs <- as.matrix(sl[, c("sdimx", "sdimy"), with = FALSE])
+
+    X <- NULL
+    if (!is.null(covariates)) {
+        meta <- pDataDT(gobject, spat_unit = spat_unit, feat_type = feat_type)
+        miss <- setdiff(covariates, names(meta))
+        if (length(miss)) {
+            stop("[", fn, "] no cell metadata column(s) ",
+                paste(miss, collapse = ", "), call. = FALSE)
+        }
+        cov <- as.data.frame(meta[match(colnames(x), meta$cell_ID),
+            covariates, with = FALSE])
+        X <- stats::model.matrix(~., data = cov)
+    }
+    list(fm = fm, x = x, locs = locs, X = X)
+}

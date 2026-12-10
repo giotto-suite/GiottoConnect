@@ -131,7 +131,7 @@ cellchatParam <- function(species = c("mouse", "human", "zebrafish"),
 
 #' @rdname cellchatParam
 #' @exportClass cellchatParam
-setClass("cellchatParam", contains = "analyzeParam")
+setClass("cellchatParam", contains = "cccParam")
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("cellchatParam"), function(x, ...) {
