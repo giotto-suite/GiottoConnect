@@ -41,8 +41,8 @@ test_that("Giotto -> h5ad -> Giotto keeps parts and network names", {
     sl <- GiottoClass::getSpatialLocations(g, output = "data.table")
     sl2 <- GiottoClass::getSpatialLocations(g2, output = "data.table")
     expect_equal(sl2$sdimy[match(sl$cell_ID, sl2$cell_ID)], sl$sdimy)
-    expect_equal(GiottoClass::list_nearest_networks(g2)$name, GiottoClass::list_nearest_networks(g)$name)
-    expect_setequal(GiottoClass::list_dim_reductions(g2)$name, GiottoClass::list_dim_reductions(g)$name)
+    expect_equal(GiottoClass::objManifest(g2, slots = "nn_network", output = "data.table")$name, GiottoClass::objManifest(g, slots = "nn_network", output = "data.table")$name)
+    expect_setequal(GiottoClass::objManifest(g2, slots = "dimension_reduction", output = "data.table")$name, GiottoClass::objManifest(g, slots = "dimension_reduction", output = "data.table")$name)
 })
 
 test_that("a chosen feature type is exported", {
@@ -77,12 +77,47 @@ test_that("the Visium mini round-trips its networks and reductions", {
     suppressWarnings(giottoToAnnData(g, f))
     expect_true(attr(readbackCheck(g, f), "pass"))
     g2 <- suppressWarnings(anndataToGiotto(f))
-    expect_setequal(GiottoClass::list_nearest_networks(g2)$name, c("sNN.pca", "custom_NN"))
-    expect_setequal(GiottoClass::list_spatial_networks(g2)$name, c("Delaunay_network", "spatial_network"))
-    expect_setequal(GiottoClass::list_expression(g2)$name, c("raw", "normalized", "scaled"))
+    expect_setequal(GiottoClass::objManifest(g2, slots = "nn_network", output = "data.table")$name, c("sNN.pca", "custom_NN"))
+    expect_setequal(GiottoClass::objManifest(g2, slots = "spatial_network", output = "data.table")$name, c("Delaunay_network", "spatial_network"))
+    expect_setequal(GiottoClass::objManifest(g2, slots = "expression", output = "data.table")$name, c("raw", "normalized", "scaled"))
     w <- GiottoClass::getNearestNetwork(g, nn_type = "sNN", name = "sNN.pca", output = "data.table")
     w2 <- GiottoClass::getNearestNetwork(g2, nn_type = "sNN", name = "sNN.pca", output = "data.table")
     expect_equal(w2$weight[order(w2$from, w2$to)], w$weight[order(w$from, w$to)])
+})
+
+test_that("an nn network's connectivity column is written as its connectivities", {
+    skip_if_not_installed("anndataR")
+    skip_if_not_installed("hdf5r")
+    skip_if_not_installed("GiottoData")
+    g <- suppressWarnings(GiottoData::loadGiottoMini("visium"))
+    g <- suppressWarnings(GiottoClass::createNearestNetwork(g, type = "kNN", k = 10, name = "kNN.pca",
+        verbose = FALSE))
+    nn <- GiottoClass::getNearestNetwork(g, nn_type = "kNN", name = "kNN.pca", output = "data.table")
+    # symmetric per pair, as a connectivity is
+    data.table::set(nn, j = "connectivity", value = 0.9 / (1 + nn$distance))
+    g <- GiottoClass::setNearestNetwork(g, GiottoClass::createNearestNetObj(name = "kNN.pca",
+        nn_type = "kNN", network = nn, spat_unit = "cell", feat_type = "rna"), verbose = FALSE)
+    f <- tempfile(fileext = ".h5ad")
+    suppressWarnings(giottoToAnnData(g, f))
+    expect_true(attr(readbackCheck(g, f), "pass"))
+
+    ad <- anndataR::read_h5ad(f)
+    cm <- ad$obsp[["kNN.pca_connectivities"]]
+    cells <- ad$obs_names
+    expect_true(Matrix::isSymmetric(unname(cm)))
+    expect_equal(cm[cbind(match(nn$from, cells), match(nn$to, cells))], nn$connectivity)
+    expect_equal(ad$uns[["kNN.pca"]]$giotto$connectivities, "connectivity")
+    # a network without the column keeps writing its weights
+    expect_equal(ad$uns[["sNN.pca"]]$giotto$connectivities, "weight")
+
+    g2 <- suppressWarnings(anndataToGiotto(f))
+    nn2 <- GiottoClass::getNearestNetwork(g2, nn_type = "kNN", name = "kNN.pca", output = "data.table")
+    at <- match(paste(nn$from, nn$to), paste(nn2$from, nn2$to))
+    expect_equal(nn2$connectivity[at], nn$connectivity)
+    expect_equal(nn2$weight, 1 / (1 + nn2$distance))
+    s1 <- GiottoClass::getNearestNetwork(g, nn_type = "sNN", name = "sNN.pca", output = "data.table")
+    s2 <- GiottoClass::getNearestNetwork(g2, nn_type = "sNN", name = "sNN.pca", output = "data.table")
+    expect_equal(s2$weight[order(s2$from, s2$to)], s1$weight[order(s1$from, s1$to)])
 })
 
 test_that("matrices with named dimnames are written with plain ids", {

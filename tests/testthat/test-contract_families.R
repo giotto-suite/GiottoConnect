@@ -84,7 +84,7 @@ test_that("every other assay becomes its own feature type", {
     s[["ControlProbe"]] <- SO$CreateAssay5Object(counts = m("NegProbe", 4))
     s[["ADT"]] <- SO$CreateAssayObject(counts = m("CD", 3))
     g <- seuratToGiotto(s)
-    ex <- GiottoClass::list_expression(g)
+    ex <- GiottoClass::objManifest(g, slots = "expression", output = "data.table")
     expect_setequal(unique(ex$feat_type), c("rna", "NegControlProbe", "protein"))
     expect_setequal(ex$name[ex$feat_type == "protein"], c("raw", "normalized"))
     adt <- GiottoClass::getExpression(g, feat_type = "protein", values = "raw", output = "matrix")
@@ -106,7 +106,7 @@ test_that("FOV molecules become points, controls split by feature type", {
     fov@molecules <- list(molecules = SO$CreateMolecules(mol))
     s[["fov"]] <- fov
     g <- seuratToGiotto(s)
-    expect_setequal(GiottoClass::list_feature_info(g)$feat_info, c("rna", "NegControlProbe"))
+    expect_setequal(GiottoClass::objManifest(g, slots = "feat_info", output = "data.table")$feat_type, c("rna", "NegControlProbe"))
     np <- GiottoClass::getFeatureInfo(g, feat_type = "NegControlProbe", return_giottoPoints = TRUE)
     expect_equal(np[]$feat_ID, rep("NegControlProbe-00001", 10))
     rp <- GiottoClass::getFeatureInfo(g, feat_type = "rna", return_giottoPoints = TRUE)

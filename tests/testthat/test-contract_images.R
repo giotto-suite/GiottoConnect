@@ -60,7 +60,7 @@ test_that("an image goes to Seurat as a VisiumV2 and comes back in place", {
     expect_equal(s[["fov"]][["centroids"]]@radius, s[["fov"]]@scale.factors$spot)
     expect_true(attr(readbackCheck(g, s), "pass"))
     g2 <- seuratToGiotto(s)
-    expect_equal(GiottoClass::list_images(g2)$name, "fov")
+    expect_equal(GiottoClass::objManifest(g2, slots = "images", output = "data.table")$name, "fov")
     expect_lt(mean(abs(spot_colours(g2, "fov") - spot_colours(g, "image"))), 0.02)
 })
 

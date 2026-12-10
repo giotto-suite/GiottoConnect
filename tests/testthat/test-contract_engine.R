@@ -97,7 +97,7 @@ test_that("seuratToGiotto converts every mapped part in memory", {
 
     expect_length(GiottoClass::spatIDs(GiottoClass::getPolygonInfo(g, name = "cell",
         return_giottoPolygon = TRUE)), 200L)
-    nn <- GiottoClass::list_nearest_networks(g)
+    nn <- GiottoClass::objManifest(g, slots = "nn_network", output = "data.table")
     expect_equal(nn$nn_type, "kNN")
     expect_equal(nn$name, "kNN.pca")
     e <- GiottoClass::getNearestNetwork(g, nn_type = "kNN", name = "kNN.pca", output = "data.table")
@@ -176,12 +176,12 @@ test_that("semantic validation checks the converted object", {
 
 test_that("networks are named from Seurat's FindNeighbors record when it exists", {
     skip_if_not_installed("SeuratObject")
-    expect_equal(GiottoClass::list_nearest_networks(fixture_giotto())$name, "kNN.pca")
+    expect_equal(GiottoClass::objManifest(fixture_giotto(), slots = "nn_network", output = "data.table")$name, "kNN.pca")
 
     s <- seurat_fixture()
     s@commands <- list()
     g <- seuratToGiotto(s)
-    nn <- GiottoClass::list_nearest_networks(g)
+    nn <- GiottoClass::objManifest(g, slots = "nn_network", output = "data.table")
     expect_equal(nn$name, "Xenium_nn")
     expect_equal(nn$nn_type, "kNN")
     l <- mappingProvenance(g)$losses
@@ -209,7 +209,7 @@ test_that("Visium objects select the Visium mapping and convert pixels to micron
     expect_true(all(sl$sdimy < 0))
     l <- mappingProvenance(g)$losses
     expect_match(l$note[l$part_id == "locs" & l$field == "units"], "0.25000 um per px")
-    expect_equal(GiottoClass::list_nearest_networks(g)$name, "kNN.pca")
+    expect_equal(GiottoClass::objManifest(g, slots = "nn_network", output = "data.table")$name, "kNN.pca")
 })
 
 test_that("v3/v4 objects convert through seurat-assay and read back", {
@@ -224,7 +224,7 @@ test_that("v3/v4 objects convert through seurat-assay and read back", {
     rb <- readbackCheck(s, g)
     expect_true(attr(rb, "pass"))
     expect_true(all(rb$status == "MATCH"))
-    expect_equal(GiottoClass::list_nearest_networks(g)$name, "kNN.pca")
+    expect_equal(GiottoClass::objManifest(g, slots = "nn_network", output = "data.table")$name, "kNN.pca")
 })
 
 test_that("the assay param binds the default assay only", {
@@ -259,8 +259,8 @@ test_that("for_each expands one part per matching child", {
     expect_equal(x$source_nodes$reduction__harmony$get$args$reduction, "harmony")
     expect_length(GiottoConnect:::.mapping_schema_check(unclass(x)), 0L)
     g <- seuratToGiotto(s)
-    expect_true("harmony" %in% GiottoClass::list_dim_reductions(g)$name)
-    expect_false("spatial" %in% GiottoClass::list_dim_reductions(g)$name)
+    expect_true("harmony" %in% GiottoClass::objManifest(g, slots = "dimension_reduction", output = "data.table")$name)
+    expect_false("spatial" %in% GiottoClass::objManifest(g, slots = "dimension_reduction", output = "data.table")$name)
     expect_true(attr(readbackCheck(s, g), "pass"))
 })
 

@@ -27,11 +27,15 @@
   and `cellchatParam` the cell-cell communication family
   (`GiottoClass::cccParam-class`). Their results are unchanged: these
   families have no shared result table yet.
-- Needs GiottoClass 0.8.6, where these family classes are defined.
+- Needs GiottoClass 0.8.9, where these family classes are defined.
 - `checkGiottoMethod()` also accepts `BlusterParam`, `spatialDomainParam` and
   `networkParam` Params.
 
 ## Bug fixes
+- AnnData neighbour graphs keep their connectivities. `anndataToGiotto()` reads
+  `obsp` connectivities into the kNN network's `connectivity` column instead of
+  dropping them, and `giottoToAnnData()` writes a network's `connectivity`
+  column there, where it has one, instead of its distance-based weights.
 - The tool wrappers (`runBanksy()`, `runBayesSpace()`, `runCellChat()`,
   `runMAST()`, `runNnSVG()`, `runScrublet()`, `runSparkX()`) failed on
   GiottoDisk-backed objects. They now read the values they use into memory

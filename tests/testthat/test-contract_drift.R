@@ -79,7 +79,7 @@ test_that("an extra reduction is converted by the template (D5) and mm coordinat
     r5 <- outcome(v$D5)$repair
     expect_equal(r5$status, "not_needed")
     expect_false(any(r5$validation$check == "unmapped" & grepl("tsne", r5$validation$message)))
-    expect_true("tsne" %in% GiottoClass::list_dim_reductions(seuratToGiotto(v$D5))$name)
+    expect_true("tsne" %in% GiottoClass::objManifest(seuratToGiotto(v$D5), slots = "dimension_reduction", output = "data.table")$name)
 
     expect_warning(g6 <- seuratToGiotto(v$D6), "looks like mm")
     v6 <- validateMapping("seurat-assay5", profileObject(v$D6), result = g6, checks = "semantic")
