@@ -1,0 +1,5 @@
+data,model,runMisty_s,runMultiviewModel_s
+simulation,random_forest,1.697350025177,0.137045860290527
+simulation,linear,0.847038984298706,0.048936128616333
+visium mini (624 spots),random_forest,1.62774014472961,0.642546892166138
+visium mini (624 spots),linear,1.21115279197693,0.119606971740723
