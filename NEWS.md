@@ -97,6 +97,10 @@
   `validateMapping()`, `repairMapping()`, `profileObject()`, `giottoContract()`.
 
 ## External tools
+- `runReconST()` runs ReconST gene panel selection: it trains on a reference
+  giotto object and stores each feature's importance and selection as feature
+  metadata of the spatial object (`reconstParam()` for `analyzeData()`).
+  ReconST and PyTorch are installed in a uv environment on first use.
 - `runSparkX()` runs SPARK-X (SPARK package, GitHub) for spatially variable
   genes on counts and stores its combined and Benjamini-Yekutieli adjusted
   p-values as feature metadata (`sparkxParam()` for `analyzeData()`). Use it
