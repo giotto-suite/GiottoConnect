@@ -81,9 +81,9 @@ Every change follows these. The user-facing version is
 
 | Package | Branch | Required because | Drop the pin when |
 |---|---|---|---|
-| `GiottoClass` | `gsource` | `giotto(source =)` and the backend-aware setters (disk conversion), `objManifest()`, `update_giotto_params(attachments =)`. Floored at `>= 0.8.9` (the `spatAutoCorParam`, `markersParam` and `cccParam` family classes); `inst/contract/` bundles a contract per supported GiottoClass version (0.7.31, 0.8.0; regenerate with `inst/scripts/regenerate_contract.R`). | those are on `dev`. |
+| `GiottoClass` | `dev` | `giotto(source =)` and the backend-aware setters (disk conversion), `objManifest()`, `update_giotto_params(attachments =)`. Floored at `>= 0.8.9` (the `spatAutoCorParam`, `markersParam` and `cccParam` family classes); `inst/contract/` bundles a contract per supported GiottoClass version (0.7.31, 0.8.0; regenerate with `inst/scripts/regenerate_contract.R`). | `main` catches up. |
 | `GiottoUtils` | `dev` | Suite convention. | `main` catches up. |
-| `GiottoDisk` (Suggests) | `dev` | `sourceCreate()` / `sourceWrite()` for `seuratToGiotto(source =)`, `h5adInput()` for `anndataToGiotto(source =)`. Needs Giotto `gsource` installed first (`VisiumReader`). | it is released. |
+| `GiottoDisk` (Suggests) | `dev` | `sourceCreate()` / `sourceWrite()` for `seuratToGiotto(source =)`, `h5adInput()` for `anndataToGiotto(source =)`. Needs Giotto `dev` installed first (`VisiumReader`). | it is released. |
 
 ## Package structure
 
