@@ -64,7 +64,7 @@ setMethod("methodCitation", signature("sparkxParam"), function(x, ...) {
 #' @param verbose show SPARK-X's progress messages
 #' @details `analyzeData(x, param, spatial_locs, X)` returns a `data.table`
 #'   with one row per tested feature and the columns of the spatial
-#'   autocorrelation family (`GiottoClass::spatAutoCorParam-class`): `feats`,
+#'   autocorrelation family (`GiottoGenerics::spatAutoCorParam-class`): `feats`,
 #'   `statistic` (`NA`: SPARK-X combines several kernels and reports no single
 #'   statistic), `p.value`, the combined p-value over the kernels, and
 #'   `adj.p.value`, adjusted with Benjamini-Yekutieli, as SPARK-X reports

@@ -70,7 +70,7 @@ of the SPARK package on GitHub, install it with
 \details{
 \code{analyzeData(x, param, spatial_locs, X)} returns a \code{data.table}
 with one row per tested feature and the columns of the spatial
-autocorrelation family (\code{GiottoClass::spatAutoCorParam-class}): \code{feats},
+autocorrelation family (\code{GiottoGenerics::spatAutoCorParam-class}): \code{feats},
 \code{statistic} (\code{NA}: SPARK-X combines several kernels and reports no single
 statistic), \code{p.value}, the combined p-value over the kernels, and
 \code{adj.p.value}, adjusted with Benjamini-Yekutieli, as SPARK-X reports

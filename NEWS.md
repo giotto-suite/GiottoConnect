@@ -1,3 +1,8 @@
+# GiottoConnect 0.1.1
+
+## Changes
+- Requires GiottoClass 0.8.24, whose verb generics and param families come from GiottoGenerics. Reinstall GiottoConnect after upgrading GiottoClass: its methods are not found until it is rebuilt.
+
 # GiottoConnect 0.1.0
 
 ## Breaking changes

@@ -73,7 +73,7 @@ setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
 #'   intercept column), e.g. `model.matrix(~ cell_type)`
 #' @details `analyzeData(x, param, spatial_locs, X)` returns a `data.table`
 #'   with one row per feature and the columns of the spatial autocorrelation
-#'   family (`GiottoClass::spatAutoCorParam-class`): `feats`, `statistic`
+#'   family (`GiottoGenerics::spatAutoCorParam-class`): `feats`, `statistic`
 #'   (nnSVG's likelihood ratio statistic), `p.value` and `adj.p.value` (BH).
 #'   nnSVG's other columns follow: the fitted `sigma.sq` (spatial variance),
 #'   `tau.sq` (nonspatial variance), `phi` (length scale), `loglik`,
