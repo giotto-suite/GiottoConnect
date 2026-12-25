@@ -9,7 +9,7 @@
 #' @title ONTraC parameters
 #' @name ontracParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run ONTraC (Wang et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run ONTraC (Wang et al.
 #' 2025), which builds niche trajectories with a graph neural network on
 #' cell-type composition of each cell's neighbourhood. ONTraC is a Python
 #' package; it is installed in a cached environment the first time it runs
@@ -93,7 +93,6 @@ setMethod("methodCitation", signature("ontracParam"), function(x, ...) {
 #'   column per niche cluster (`NicheCluster_0`, ...). Its attributes
 #'   `niche_clusters` (each cluster's NT score), `connectivity` (cluster x
 #'   cluster) and `out_dir` hold the niche-level results.
-#' @export
 setMethod("analyzeData", signature(x = "data.frame", param = "ontracParam"),
     function(x, param, ...) {
         need <- c("cell_ID", "sdimx", "sdimy", "cell_type")

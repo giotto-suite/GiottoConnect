@@ -8,7 +8,7 @@
 #' @title MAST parameters
 #' @name mastParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run MAST (Finak et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run MAST (Finak et al.
 #' 2015), which tests each feature for differential expression between two
 #' groups of cells with a hurdle model: a logistic regression for whether the
 #' feature is detected and a linear regression for its level where it is.
@@ -79,7 +79,6 @@ setMethod("methodCitation", signature("mastParam"), function(x, ...) {
 #'   `Pr(>Chisq)` (the hurdle likelihood ratio test), `coef`, `ci.hi` and
 #'   `ci.lo` (the log fold change of `test` over `ref` and its confidence
 #'   interval), `fdr` (Benjamini-Hochberg) and `cluster` (`"<test>_vs_<ref>"`).
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "mastParam"),
     function(x, param, groups, test, ref, covariates = NULL, verbose = FALSE,
         ...) {

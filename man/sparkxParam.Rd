@@ -59,7 +59,7 @@ uses \code{"raw"}, the counts SPARK-X expects)}
 A \code{sparkxParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:analyzeData]{GiottoClass::analyzeData()}} that run SPARK-X (Zhu, Sun and
+Parameters for \code{\link[GiottoGenerics:analyzeData]{GiottoGenerics::analyzeData()}} that run SPARK-X (Zhu, Sun and
 Zhou 2021), which finds spatially variable genes with a non-parametric
 covariance test between each gene's counts and spatial kernels built from
 the locations. It scales to hundreds of thousands of cells. SPARK-X is part

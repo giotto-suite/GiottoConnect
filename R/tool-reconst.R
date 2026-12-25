@@ -8,7 +8,7 @@
 #' @title ReconST parameters
 #' @name reconstParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run ReconST (Lu et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run ReconST (Lu et al.
 #' 2025), which selects a gene panel for targeted spatial transcriptomics: an
 #' autoencoder with a feature-screening layer is trained to reconstruct a
 #' reference (such as scRNA-seq), and features whose learned weight reaches
@@ -119,7 +119,6 @@ setMethod("methodCitation", signature("reconstParam"), function(x, ...) {
 #'   selected features, the spatial reconstruction loss with all features and
 #'   with the selected ones, and the device used; `out_dir` is where
 #'   ReconST's files are.
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "reconstParam"),
     function(x, param, reference, verbose = FALSE, ...) {
         if (missing(reference)) {

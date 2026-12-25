@@ -7,7 +7,7 @@
 #' @title Scrublet parameters
 #' @name scrubletParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run Scrublet (Wolock,
+#' Parameters for [GiottoGenerics::analyzeData()] that run Scrublet (Wolock,
 #' Lopez and Klein 2019), which detects doublets by simulating them from pairs
 #' of observed cells and scoring each cell by the share of simulated doublets
 #' among its nearest neighbors. It is meant for single-cell data, not for spots
@@ -78,7 +78,6 @@ setMethod("methodCitation", signature("scrubletParam"), function(x, ...) {
 #' @details `analyzeData(x, param)` returns a `data.table` with one row per
 #'   cell: `cell_ID`, `doublet_score` and `doublet` (Scrublet's call, `NA`
 #'   when there is no `threshold` and Scrublet could not set one).
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "scrubletParam"),
     function(x, param, verbose = FALSE, ...) {
         if (is.null(colnames(x))) colnames(x) <- paste0("cell_", seq_len(ncol(x)))

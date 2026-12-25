@@ -9,7 +9,7 @@
 #' @title BayesSpace parameters
 #' @name bayesspaceParam
 #' @description
-#' Parameters for [GiottoClass::clusterData()] that run BayesSpace (Zhao et
+#' Parameters for [GiottoGenerics::clusterData()] that run BayesSpace (Zhao et
 #' al. 2021), which clusters spots of array-based spatial transcriptomics
 #' (Visium, ST, Visium HD bins) with a Bayesian model whose Potts prior
 #' favours the same cluster for neighbouring spots. BayesSpace is a
@@ -112,7 +112,6 @@ setMethod("methodCitation", signature("bayesspaceParam"), function(x, ...) {
 #'   (the initial non-spatial clustering). Its attributes `pcs` (the
 #'   components clustered) and `hvf` (BayesSpace's highly variable features,
 #'   when it preprocessed) hold the intermediate results.
-#' @export
 setMethod("clusterData", signature(x = "allMatrix", param = "bayesspaceParam"),
     function(x, param, spatial_locs, pcs = NULL, ...) {
         package_check("BayesSpace", repository = "Bioc")
@@ -241,7 +240,6 @@ setMethod("clusterData", signature(x = "allMatrix", param = "bayesspaceParam"),
 #'   expression is read into memory (GiottoDisk warns with its size). This is how
 #'   `Giotto::findSpatialDomains(g, param = bayesspaceParam(q = 7))` runs
 #'   BayesSpace. [runBayesSpace()] also writes the results to the object.
-#' @export
 setMethod("clusterData", signature(x = "giotto", param = "bayesspaceParam"),
     function(x, param, spat_unit = NULL, feat_type = NULL,
     expression_values = NULL, dim_reduction_to_use = NULL,

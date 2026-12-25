@@ -7,7 +7,7 @@
 #' @title nnSVG parameters
 #' @name nnsvgParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run nnSVG (Weber et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run nnSVG (Weber et al.
 #' 2023), which finds spatially variable genes by fitting a nearest-neighbor
 #' Gaussian process to each gene and testing it against a model without
 #' spatial terms (likelihood ratio test). nnSVG is a Bioconductor package,
@@ -85,7 +85,6 @@ setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
 #'   the statistic).
 #'   `mean`, `var` and `spcov` are computed from `x`, as nnSVG does for the
 #'   `logcounts` of a `SpatialExperiment`.
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
     function(x, param, spatial_locs, X = NULL, verbose = TRUE, ...) {
         package_check("nnSVG", repository = "Bioc")
@@ -147,7 +146,6 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
 #'   object, give `feats` to read only those (GiottoDisk warns when many are
 #'   read).
 #'   [runNnSVG()] also writes the results to the feature metadata.
-#' @export
 setMethod("analyzeData", signature(x = "giotto", param = "nnsvgParam"),
     function(x, param, spat_unit = NULL, feat_type = NULL,
     expression_values = NULL, spat_loc_name = "raw", feats = NULL,

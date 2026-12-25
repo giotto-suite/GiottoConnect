@@ -7,7 +7,7 @@
 #' @title BANKSY parameters
 #' @name banksyParam
 #' @description
-#' Parameters for [GiottoClass::reduceData()] that run BANKSY (Singhal et al.
+#' Parameters for [GiottoGenerics::reduceData()] that run BANKSY (Singhal et al.
 #' 2024) through the Bioconductor package \pkg{Banksy}: each cell's values are
 #' joined by the mean (and, with `compute_agf = TRUE`, the azimuthal
 #' gradient) of its spatial neighbours, weighted by `lambda`, and reduced by
@@ -76,7 +76,6 @@ setMethod("methodCitation", signature("banksyParam"), function(x, ...) {
 #' @details `reduceData(x, param, spatial_locs = )` returns a list with `u`
 #'   (cells x `npcs` BANKSY PCs) and `se`, the `SpatialExperiment` Banksy
 #'   worked on (for `Banksy::clusterBanksy()`).
-#' @export
 setMethod("reduceData", signature(x = "ANY", param = "banksyParam"),
     function(x, param, ..., spatial_locs) {
         package_check(c("SpatialExperiment", "Banksy"),

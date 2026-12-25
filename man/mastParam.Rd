@@ -50,7 +50,7 @@ and the covariates to adjust for (e.g. the detection rate)}
 A \code{mastParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:analyzeData]{GiottoClass::analyzeData()}} that run MAST (Finak et al.
+Parameters for \code{\link[GiottoGenerics:analyzeData]{GiottoGenerics::analyzeData()}} that run MAST (Finak et al.
 2015), which tests each feature for differential expression between two
 groups of cells with a hurdle model: a logistic regression for whether the
 feature is detected and a linear regression for its level where it is.

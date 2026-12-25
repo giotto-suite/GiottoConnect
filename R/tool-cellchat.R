@@ -16,7 +16,7 @@
 #' @title CellChat parameters
 #' @name cellchatParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run CellChat (Jin et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run CellChat (Jin et al.
 #' 2021) and its spatial mode from CellChat v2 (Jin et al. 2025), which infers
 #' cell-cell communication between cell groups from the expression of
 #' ligands, receptors and their cofactors (CellChatDB), with spatial
@@ -154,7 +154,6 @@ setMethod("methodCitation", signature("cellchatParam"), function(x, ...) {
 #'   Its attributes are `pathways` (the pathway-level table), `cellchat`
 #'   (the CellChat object, for CellChat's plotting functions) and
 #'   `spatial_factors` (the `ratio` and `tol` used; `NULL` when non-spatial).
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "cellchatParam"),
     function(x, param, cell_type, spatial_locs = NULL, ...) {
         package_check("CellChat", repository = "github:jinworks/CellChat")

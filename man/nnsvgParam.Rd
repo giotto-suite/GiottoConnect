@@ -69,7 +69,7 @@ intercept column), e.g. \code{model.matrix(~ cell_type)}}
 A \code{nnsvgParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:analyzeData]{GiottoClass::analyzeData()}} that run nnSVG (Weber et al.
+Parameters for \code{\link[GiottoGenerics:analyzeData]{GiottoGenerics::analyzeData()}} that run nnSVG (Weber et al.
 2023), which finds spatially variable genes by fitting a nearest-neighbor
 Gaussian process to each gene and testing it against a model without
 spatial terms (likelihood ratio test). nnSVG is a Bioconductor package,

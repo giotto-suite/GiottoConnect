@@ -42,7 +42,7 @@ spatial neighbours}
 A \code{banksyParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:reduceData]{GiottoClass::reduceData()}} that run BANKSY (Singhal et al.
+Parameters for \code{\link[GiottoGenerics:reduceData]{GiottoGenerics::reduceData()}} that run BANKSY (Singhal et al.
 2024) through the Bioconductor package \pkg{Banksy}: each cell's values are
 joined by the mean (and, with \code{compute_agf = TRUE}, the azimuthal
 gradient) of its spatial neighbours, weighted by \code{lambda}, and reduced by

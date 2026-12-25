@@ -7,7 +7,7 @@
 #' @title SPARK-X parameters
 #' @name sparkxParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run SPARK-X (Zhu, Sun and
+#' Parameters for [GiottoGenerics::analyzeData()] that run SPARK-X (Zhu, Sun and
 #' Zhou 2021), which finds spatially variable genes with a non-parametric
 #' covariance test between each gene's counts and spatial kernels built from
 #' the locations. It scales to hundreds of thousands of cells. SPARK-X is part
@@ -72,7 +72,6 @@ setMethod("methodCitation", signature("sparkxParam"), function(x, ...) {
 #'   statistic), `p.value`, the combined p-value over the kernels, and
 #'   `adj.p.value`, adjusted with Benjamini-Yekutieli, as SPARK-X reports
 #'   them. SPARK-X leaves out cells and features without counts.
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "sparkxParam"),
     function(x, param, spatial_locs, X = NULL, verbose = FALSE, ...) {
         package_check("SPARK", repository = "github:xzhoulab/SPARK")
@@ -121,7 +120,6 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "sparkxParam"),
 #'   object, give `feats` to read only those (GiottoDisk warns when many are
 #'   read).
 #'   [runSparkX()] also writes the results to the feature metadata.
-#' @export
 setMethod("analyzeData", signature(x = "giotto", param = "sparkxParam"),
     function(x, param, spat_unit = NULL, feat_type = NULL,
     expression_values = NULL, spat_loc_name = "raw", feats = NULL,

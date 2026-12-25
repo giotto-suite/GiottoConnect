@@ -69,7 +69,7 @@ distances}
 An \code{ontracParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:analyzeData]{GiottoClass::analyzeData()}} that run ONTraC (Wang et al.
+Parameters for \code{\link[GiottoGenerics:analyzeData]{GiottoGenerics::analyzeData()}} that run ONTraC (Wang et al.
 2025), which builds niche trajectories with a graph neural network on
 cell-type composition of each cell's neighbourhood. ONTraC is a Python
 package; it is installed in a cached environment the first time it runs

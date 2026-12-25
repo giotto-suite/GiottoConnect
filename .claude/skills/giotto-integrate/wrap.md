@@ -40,8 +40,8 @@ Run it twice on a few features without a seed. If results differ, add a
    of the verb's base class, and return the family's result columns plus the
    tool's own (`R/tool-nnsvg.R` and `R/tool-sparkx.R` extend
    `spatAutoCorParam`). `markersParam` (MAST) and `cccParam` (CellChat) have
-   no shared result table yet; their tools return their own columns. Only family classes defined in GiottoClass can be
-   extended here; GiottoConnect does not import Giotto.
+   no shared result table yet; their tools return their own columns. Only family classes defined in GiottoGenerics can
+   be extended here; GiottoConnect does not import Giotto.
 
    A spatial domain tool (labels that use the spatial network or grid)
    extends `spatialDomainParam`, which carries the `param` list and the

@@ -54,7 +54,7 @@ Suggests:
 Remotes:
     giotto-suite/GiottoUtils@dev,
     giotto-suite/GiottoClass@dev,
-    giotto-suite/GiottoGenerics@feat/param-declarations,
+    giotto-suite/GiottoGenerics@dev,
     giotto-suite/GiottoDisk@dev
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.0.0
