@@ -133,6 +133,13 @@ cellchatParam <- function(species = c("mouse", "human", "zebrafish"),
 #' @exportClass cellchatParam
 setClass("cellchatParam", contains = "cccParam")
 
+setMethod("paramInfo", "cellchatParam", function(x, ...) declareParam(
+    method = "cellchat", label = "CellChat",
+    description = paste(
+        "Cell-cell communication between groups from ligand and receptor",
+        "expression, optionally limited by distance (Jin et al. 2021,",
+        "2025).")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("cellchatParam"), function(x, ...) {
     c(

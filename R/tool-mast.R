@@ -45,6 +45,12 @@ mastParam <- function(method = c("bayesglm", "glm", "ridge", "blmer", "glmer"),
 #' @exportClass mastParam
 setClass("mastParam", contains = "markersParam")
 
+setMethod("paramInfo", "mastParam", function(x, ...) declareParam(
+    method = "mast", label = "MAST",
+    description = paste(
+        "Differential expression between two groups with a hurdle model",
+        "of detection and level (Finak et al. 2015).")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("mastParam"), function(x, ...) {
     .cite_article(

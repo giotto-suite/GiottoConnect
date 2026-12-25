@@ -52,6 +52,12 @@ nnsvgParam <- function(n_neighbors = 10L, order = c("AMMD", "Sum_coords"),
 #' @exportClass nnsvgParam
 setClass("nnsvgParam", contains = "spatAutoCorParam")
 
+setMethod("paramInfo", "nnsvgParam", function(x, ...) declareParam(
+    method = "nnsvg", label = "nnSVG",
+    description = paste(
+        "Spatially variable genes by nearest-neighbour Gaussian processes",
+        "(Weber et al. 2023).")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
     .cite_article(

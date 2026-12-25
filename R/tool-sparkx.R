@@ -42,6 +42,12 @@ sparkxParam <- function(option = c("mixture", "single"), n_cores = 1L) {
 #' @exportClass sparkxParam
 setClass("sparkxParam", contains = "spatAutoCorParam")
 
+setMethod("paramInfo", "sparkxParam", function(x, ...) declareParam(
+    method = "sparkx", label = "SPARK-X",
+    description = paste(
+        "Spatially variable genes by a non-parametric covariance test;",
+        "scales to many cells (Zhu et al. 2021).")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("sparkxParam"), function(x, ...) {
     .cite_article(

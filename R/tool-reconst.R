@@ -105,6 +105,12 @@ reconstParam <- function(embedding_size = 200L, num_epochs = 20L,
 #' @exportClass reconstParam
 setClass("reconstParam", contains = "analyzeParam")
 
+setMethod("paramInfo", "reconstParam", function(x, ...) declareParam(
+    method = "reconst", label = "ReconST",
+    description = paste(
+        "A gene panel for targeted spatial transcriptomics, chosen by",
+        "reconstructing a reference (Lu et al. 2025).")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("reconstParam"), function(x, ...) {
     utils::bibentry("Article",

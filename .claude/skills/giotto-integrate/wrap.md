@@ -51,6 +51,19 @@ Run it twice on a few features without a seed. If results differ, add a
    (`spatialAutoCor(param = )`, `findSpatialDomains(param = )`), also add a
    method on `giotto` that only reads the tool's inputs and returns the
    table (`R/tool-nnsvg.R`, `R/tool-bayesspace.R`).
+
+   **Declare it** after the `setClass()`, so GiottoLens, agents and family
+   selectors (`spatAutoCorParam(method = "<name>")`) find it:
+   ```r
+   setMethod("paramInfo", "<name>Param", function(x, ...) declareParam(
+       method = "<name>", label = "<Tool>",
+       description = "<what it does, one or two sentences> (<paper>)."))
+   ```
+   What a declaration needs is GiottoGenerics' rule (`?validateParam`):
+   the constructor, called with no arguments, returns the class with its
+   arguments kept in the `param` list; arguments without a default go in
+   `spec = list(required = ...)`. Add `expect_giotto_param("<name>Param")`
+   to the tool's tests.
 2. **Verb method.**
    `setMethod("analyzeData", signature(x = "<data class>", param = "<name>Param"), ...)`.
    It takes plain data (matrix, data.frame), calls the tool and **returns**

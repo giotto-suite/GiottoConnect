@@ -56,6 +56,12 @@ banksyParam <- function(lambda = 0.8, k_geom = 15L, npcs = 20L,
 #' @exportClass banksyParam
 setClass("banksyParam", contains = "reduceParam")
 
+setMethod("paramInfo", "banksyParam", function(x, ...) declareParam(
+    method = "banksy", label = "BANKSY",
+    description = paste(
+        "Each cell's values joined with its spatial neighbours' and",
+        "reduced, for spatial domains (Singhal et al. 2024).")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("banksyParam"), function(x, ...) {
     .cite_article(

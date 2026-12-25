@@ -60,6 +60,12 @@ scrubletParam <- function(expected_doublet_rate = 0.06, min_counts = 1L,
 #' @exportClass scrubletParam
 setClass("scrubletParam", contains = "analyzeParam")
 
+setMethod("paramInfo", "scrubletParam", function(x, ...) declareParam(
+    method = "scrublet", label = "Scrublet",
+    description = paste(
+        "Doublet scores for single-cell data, from simulated doublets",
+        "among each cell's neighbours (Wolock et al. 2019).")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("scrubletParam"), function(x, ...) {
     .cite_article(

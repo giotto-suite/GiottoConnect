@@ -80,6 +80,12 @@ ontracParam <- function(k = 6L, n_neighbors = 50L, n_local = 20L,
 #' @exportClass ontracParam
 setClass("ontracParam", contains = "analyzeParam")
 
+setMethod("paramInfo", "ontracParam", function(x, ...) declareParam(
+    method = "ontrac", label = "ONTraC",
+    description = paste(
+        "Niche trajectories from the cell-type composition of each",
+        "neighbourhood, by a graph neural network (Wang et al. 2025).")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("ontracParam"), function(x, ...) {
     .cite_article(

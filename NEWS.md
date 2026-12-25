@@ -1,3 +1,8 @@
+# GiottoConnect 0.1.2
+
+## Changes
+- Each tool param declares itself with a GiottoGenerics `paramInfo()` method, so tools that list engines (GiottoLens, agents) find it and family selectors such as `spatAutoCorParam(method = "sparkx")` can make it. `expect_giotto_param()` checks a param's declaration in tests.
+
 # GiottoConnect 0.1.1
 
 ## Changes

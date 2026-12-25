@@ -98,6 +98,13 @@ bayesspaceParam <- function(q, platform = c("Visium", "ST", "VisiumHD"),
 #' @exportClass bayesspaceParam
 setClass("bayesspaceParam", contains = "spatialDomainParam")
 
+setMethod("paramInfo", "bayesspaceParam", function(x, ...) declareParam(
+    method = "bayesspace", label = "BayesSpace",
+    description = paste(
+        "Bayesian clustering of array spots into spatial domains,",
+        "favouring the same cluster for neighbours (Zhao et al. 2021)."),
+    spec = list(required = "q")))
+
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("bayesspaceParam"), function(x, ...) {
     .cite_article(
