@@ -35,10 +35,7 @@ mastParam <- function(method = c("bayesglm", "glm", "ridge", "blmer", "glmer"),
     ebayes = TRUE) {
     method <- match.arg(method)
     checkmate::assert_flag(ebayes)
-    p <- methods::new("mastParam")
-    p$method <- method
-    p$ebayes <- ebayes
-    p
+    newParam("mastParam")
 }
 
 #' @rdname mastParam

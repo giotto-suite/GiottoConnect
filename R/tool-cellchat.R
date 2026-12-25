@@ -103,30 +103,9 @@ cellchatParam <- function(species = c("mouse", "human", "zebrafish"),
     checkmate::assert_number(ratio, lower = 0, null.ok = TRUE)
     checkmate::assert_number(center_distance, lower = 0, null.ok = TRUE)
     checkmate::assert_number(tol, lower = 0, null.ok = TRUE)
-    p <- methods::new("cellchatParam", param = list(...))
-    p$species <- species
-    p$db_search <- db_search
-    p$non_protein <- non_protein
-    p$type <- type
-    p$trim <- trim
-    p$population_size <- population_size
-    p$variable_both <- variable_both
-    p$thresh_p <- thresh_p
-    p$do_fast <- do_fast
-    p$nboot <- as.integer(nboot)
-    p$seed <- as.integer(seed)
-    p$min_cells <- as.integer(min_cells)
-    p$thresh <- thresh
-    p$distance_use <- distance_use
-    p$interaction_range <- interaction_range
-    p$scale_distance <- scale_distance
-    p$k_min <- as.integer(k_min)
-    p$contact_dependent <- contact_dependent
-    p$contact_range <- contact_range
-    p$ratio <- ratio
-    p$center_distance <- center_distance
-    p$tol <- tol
-    p
+    newParam("cellchatParam", nboot = as.integer(nboot),
+        seed = as.integer(seed), min_cells = as.integer(min_cells),
+        k_min = as.integer(k_min))
 }
 
 #' @rdname cellchatParam

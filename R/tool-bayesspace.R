@@ -72,26 +72,10 @@ bayesspaceParam <- function(q, platform = c("Visium", "ST", "VisiumHD"),
     checkmate::assert_number(alpha)
     checkmate::assert_number(beta)
     checkmate::assert_int(seed, null.ok = TRUE)
-    p <- methods::new("bayesspaceParam", param = list())
-    p$q <- as.integer(q)
-    p$platform <- platform
-    p$d <- as.integer(d)
-    p$n_pcs <- as.integer(n_pcs)
-    p$n_hvgs <- as.integer(n_hvgs)
-    p$log_normalize <- log_normalize
-    p$init_method <- init_method
-    p$model <- model
-    p$precision <- precision
-    p$nrep <- as.integer(nrep)
-    p$burn_in <- as.integer(burn_in)
-    p$thin <- as.integer(thin)
-    p$gamma <- gamma
-    p$mu0 <- mu0
-    p$lambda0 <- lambda0
-    p$alpha <- alpha
-    p$beta <- beta
-    p$seed <- if (is.null(seed)) NULL else as.integer(seed)
-    p
+    newParam("bayesspaceParam", q = as.integer(q), d = as.integer(d),
+        n_pcs = as.integer(n_pcs), n_hvgs = as.integer(n_hvgs),
+        nrep = as.integer(nrep), burn_in = as.integer(burn_in),
+        thin = as.integer(thin), seed = if (!is.null(seed)) as.integer(seed))
 }
 
 #' @rdname bayesspaceParam

@@ -45,15 +45,9 @@ scrubletParam <- function(expected_doublet_rate = 0.06, min_counts = 1L,
     checkmate::assert_count(n_prin_comps, positive = TRUE)
     checkmate::assert_number(threshold, lower = 0, upper = 1, null.ok = TRUE)
     checkmate::assert_int(seed)
-    p <- methods::new("scrubletParam")
-    p$expected_doublet_rate <- expected_doublet_rate
-    p$min_counts <- as.integer(min_counts)
-    p$min_cells <- as.integer(min_cells)
-    p$min_gene_variability_pctl <- min_gene_variability_pctl
-    p$n_prin_comps <- as.integer(n_prin_comps)
-    p$threshold <- threshold
-    p$seed <- as.integer(seed)
-    p
+    newParam("scrubletParam", min_counts = as.integer(min_counts),
+        min_cells = as.integer(min_cells),
+        n_prin_comps = as.integer(n_prin_comps), seed = as.integer(seed))
 }
 
 #' @rdname scrubletParam

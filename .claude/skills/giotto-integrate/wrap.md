@@ -22,9 +22,11 @@ Run it twice on a few features without a seed. If results differ, add a
 
 ## Step 2: the three pieces
 
-1. **Param.** `<name>Param()` returns `methods::new("<name>Param", ...)`;
-   `setClass("<name>Param", contains = "<verb>Param")`. Pick the verb by what
-   the tool returns:
+1. **Param.** `setClass("<name>Param", contains = "<verb>Param")`, and a
+   constructor `<name>Param()` that checks its arguments and ends with
+   `newParam("<name>Param", ...)`: every argument goes into the `param` list,
+   and `...` there takes coerced values (`k = as.integer(k)`). Pick the verb
+   by what the tool returns:
 
    | Verb | Returns |
    |---|---|

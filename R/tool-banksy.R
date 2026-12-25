@@ -43,13 +43,8 @@ banksyParam <- function(lambda = 0.8, k_geom = 15L, npcs = 20L,
     checkmate::assert_count(npcs, positive = TRUE)
     checkmate::assert_flag(compute_agf)
     checkmate::assert_count(seed)
-    p <- methods::new("banksyParam", param = list())
-    p$lambda <- lambda
-    p$k_geom <- as.integer(k_geom)
-    p$npcs <- as.integer(npcs)
-    p$compute_agf <- compute_agf
-    p$seed <- as.integer(seed)
-    p
+    newParam("banksyParam", k_geom = as.integer(k_geom),
+        npcs = as.integer(npcs), seed = as.integer(seed))
 }
 
 #' @rdname banksyParam

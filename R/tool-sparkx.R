@@ -32,10 +32,7 @@
 sparkxParam <- function(option = c("mixture", "single"), n_cores = 1L) {
     option <- match.arg(option)
     checkmate::assert_count(n_cores, positive = TRUE)
-    p <- methods::new("sparkxParam")
-    p$option <- option
-    p$n_cores <- as.integer(n_cores)
-    p
+    newParam("sparkxParam", n_cores = as.integer(n_cores))
 }
 
 #' @rdname sparkxParam

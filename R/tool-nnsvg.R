@@ -40,12 +40,9 @@ nnsvgParam <- function(n_neighbors = 10L, order = c("AMMD", "Sum_coords"),
     order <- match.arg(order)
     checkmate::assert_count(n_threads, positive = TRUE)
     checkmate::assert_int(seed, null.ok = TRUE)
-    p <- methods::new("nnsvgParam")
-    p$n_neighbors <- as.integer(n_neighbors)
-    p$order <- order
-    p$n_threads <- as.integer(n_threads)
-    p$seed <- if (!is.null(seed)) as.integer(seed)
-    p
+    newParam("nnsvgParam", n_neighbors = as.integer(n_neighbors),
+        n_threads = as.integer(n_threads),
+        seed = if (!is.null(seed)) as.integer(seed))
 }
 
 #' @rdname nnsvgParam

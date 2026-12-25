@@ -5,7 +5,7 @@
 # Each tool's param declares itself with paramInfo() (GiottoGenerics), so
 # tools that list engines find it and validateParam() can check it.
 
-#' @importFrom GiottoGenerics paramInfo declareParam
+#' @importFrom GiottoGenerics paramInfo declareParam newParam
 NULL
 
 # A journal article for methodCitation(). Keep it in sync with @references.

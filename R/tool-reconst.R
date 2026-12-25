@@ -75,30 +75,14 @@ reconstParam <- function(embedding_size = 200L, num_epochs = 20L,
     checkmate::assert_count(num_threads, positive = TRUE)
     checkmate::assert_string(source)
     checkmate::assert_string(out_dir, null.ok = TRUE)
-    p <- methods::new("reconstParam")
-    p$embedding_size <- as.integer(embedding_size)
-    p$num_epochs <- as.integer(num_epochs)
-    p$batch_size <- as.integer(batch_size)
-    p$lr <- lr
-    p$weight_decay <- weight_decay
-    p$l_lambda <- l_lambda
-    p$dropout <- dropout
-    p$leaky_slope <- leaky_slope
-    p$threshold <- threshold
-    p$train_split <- train_split
-    if (!is.null(min_genes_per_cell)) {
-        p$min_genes_per_cell <- as.integer(min_genes_per_cell)
-    }
-    if (!is.null(min_cells_per_gene)) {
-        p$min_cells_per_gene <- as.integer(min_cells_per_gene)
-    }
-    p$normalize_target_sum <- normalize_target_sum
-    p$seed <- as.integer(seed)
-    p$device <- device
-    p$num_threads <- as.integer(num_threads)
-    p$source <- source
-    p$out_dir <- out_dir
-    p
+    newParam("reconstParam", embedding_size = as.integer(embedding_size),
+        num_epochs = as.integer(num_epochs),
+        batch_size = as.integer(batch_size),
+        min_genes_per_cell = if (!is.null(min_genes_per_cell))
+            as.integer(min_genes_per_cell),
+        min_cells_per_gene = if (!is.null(min_cells_per_gene))
+            as.integer(min_cells_per_gene),
+        seed = as.integer(seed), num_threads = as.integer(num_threads))
 }
 
 #' @rdname reconstParam

@@ -54,26 +54,13 @@ ontracParam <- function(k = 6L, n_neighbors = 50L, n_local = 20L,
     device <- match.arg(device)
     checkmate::assert_string(version)
     checkmate::assert_string(out_dir, null.ok = TRUE)
-    p <- methods::new("ontracParam", param = list(...))
-    p$k <- as.integer(k)
-    p$n_neighbors <- as.integer(n_neighbors)
-    p$n_local <- as.integer(n_local)
-    p$epochs <- as.integer(epochs)
-    p$patience <- as.integer(patience)
-    p$min_epochs <- as.integer(min_epochs)
-    p$lr <- lr
-    p$hidden_feats <- as.integer(hidden_feats)
-    p$n_gcn_layers <- as.integer(n_gcn_layers)
-    p$modularity_loss_weight <- modularity_loss_weight
-    p$purity_loss_weight <- purity_loss_weight
-    p$regularization_loss_weight <- regularization_loss_weight
-    p$beta <- beta
-    p$seed <- as.integer(seed)
-    p$device <- device
-    p$n_cpu <- as.integer(n_cpu)
-    p$version <- version
-    p$out_dir <- out_dir
-    p
+    newParam("ontracParam", k = as.integer(k),
+        n_neighbors = as.integer(n_neighbors), n_local = as.integer(n_local),
+        epochs = as.integer(epochs), patience = as.integer(patience),
+        min_epochs = as.integer(min_epochs),
+        hidden_feats = as.integer(hidden_feats),
+        n_gcn_layers = as.integer(n_gcn_layers), seed = as.integer(seed),
+        n_cpu = as.integer(n_cpu))
 }
 
 #' @rdname ontracParam
