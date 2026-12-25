@@ -2,6 +2,11 @@
 # Tools are never imported: R tools are checked with package_check() when
 # their function runs, Python tools run in a worker R session with their own
 # environment through GiottoUtils::py_run() (adr/0008 in GiottoClass).
+# Each tool's param declares itself with paramInfo() (GiottoGenerics), so
+# tools that list engines find it and validateParam() can check it.
+
+#' @import GiottoGenerics
+NULL
 
 # A journal article for methodCitation(). Keep it in sync with @references.
 .cite_article <- function(author, title, journal, year, volume, pages, doi) {

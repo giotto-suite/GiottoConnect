@@ -9,7 +9,7 @@
 #' @title BayesSpace parameters
 #' @name bayesspaceParam
 #' @description
-#' Parameters for [GiottoClass::clusterData()] that run BayesSpace (Zhao et
+#' Parameters for [GiottoGenerics::clusterData()] that run BayesSpace (Zhao et
 #' al. 2021), which clusters spots of array-based spatial transcriptomics
 #' (Visium, ST, Visium HD bins) with a Bayesian model whose Potts prior
 #' favours the same cluster for neighbouring spots. BayesSpace is a
@@ -72,31 +72,22 @@ bayesspaceParam <- function(q, platform = c("Visium", "ST", "VisiumHD"),
     checkmate::assert_number(alpha)
     checkmate::assert_number(beta)
     checkmate::assert_int(seed, null.ok = TRUE)
-    p <- methods::new("bayesspaceParam", param = list())
-    p$q <- as.integer(q)
-    p$platform <- platform
-    p$d <- as.integer(d)
-    p$n_pcs <- as.integer(n_pcs)
-    p$n_hvgs <- as.integer(n_hvgs)
-    p$log_normalize <- log_normalize
-    p$init_method <- init_method
-    p$model <- model
-    p$precision <- precision
-    p$nrep <- as.integer(nrep)
-    p$burn_in <- as.integer(burn_in)
-    p$thin <- as.integer(thin)
-    p$gamma <- gamma
-    p$mu0 <- mu0
-    p$lambda0 <- lambda0
-    p$alpha <- alpha
-    p$beta <- beta
-    p$seed <- if (is.null(seed)) NULL else as.integer(seed)
-    p
+    newParam("bayesspaceParam", q = as.integer(q), d = as.integer(d),
+        n_pcs = as.integer(n_pcs), n_hvgs = as.integer(n_hvgs),
+        nrep = as.integer(nrep), burn_in = as.integer(burn_in),
+        thin = as.integer(thin), seed = if (!is.null(seed)) as.integer(seed))
 }
 
 #' @rdname bayesspaceParam
 #' @exportClass bayesspaceParam
 setClass("bayesspaceParam", contains = "spatialDomainParam")
+
+setMethod("paramInfo", "bayesspaceParam", function(x, ...) declareParam(
+    method = "bayesspace", label = "BayesSpace",
+    description = paste(
+        "Bayesian clustering of array spots into spatial domains,",
+        "favouring the same cluster for neighbours (Zhao et al. 2021)."),
+    spec = list(required = "q")))
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("bayesspaceParam"), function(x, ...) {
@@ -121,7 +112,6 @@ setMethod("methodCitation", signature("bayesspaceParam"), function(x, ...) {
 #'   (the initial non-spatial clustering). Its attributes `pcs` (the
 #'   components clustered) and `hvf` (BayesSpace's highly variable features,
 #'   when it preprocessed) hold the intermediate results.
-#' @export
 setMethod("clusterData", signature(x = "allMatrix", param = "bayesspaceParam"),
     function(x, param, spatial_locs, pcs = NULL, ...) {
         package_check("BayesSpace", repository = "Bioc")
@@ -250,7 +240,6 @@ setMethod("clusterData", signature(x = "allMatrix", param = "bayesspaceParam"),
 #'   expression is read into memory (GiottoDisk warns with its size). This is how
 #'   `Giotto::findSpatialDomains(g, param = bayesspaceParam(q = 7))` runs
 #'   BayesSpace. [runBayesSpace()] also writes the results to the object.
-#' @export
 setMethod("clusterData", signature(x = "giotto", param = "bayesspaceParam"),
     function(x, param, spat_unit = NULL, feat_type = NULL,
     expression_values = NULL, dim_reduction_to_use = NULL,

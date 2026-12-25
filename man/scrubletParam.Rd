@@ -47,7 +47,7 @@ cannot always set one, e.g. on spot data, and then calls no doublets.}
 A \code{scrubletParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:analyzeData]{GiottoClass::analyzeData()}} that run Scrublet (Wolock,
+Parameters for \code{\link[GiottoGenerics:analyzeData]{GiottoGenerics::analyzeData()}} that run Scrublet (Wolock,
 Lopez and Klein 2019), which detects doublets by simulating them from pairs
 of observed cells and scoring each cell by the share of simulated doublets
 among its nearest neighbors. It is meant for single-cell data, not for spots

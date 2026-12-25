@@ -8,7 +8,7 @@
 #' @title ReconST parameters
 #' @name reconstParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run ReconST (Lu et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run ReconST (Lu et al.
 #' 2025), which selects a gene panel for targeted spatial transcriptomics: an
 #' autoencoder with a feature-screening layer is trained to reconstruct a
 #' reference (such as scRNA-seq), and features whose learned weight reaches
@@ -75,35 +75,25 @@ reconstParam <- function(embedding_size = 200L, num_epochs = 20L,
     checkmate::assert_count(num_threads, positive = TRUE)
     checkmate::assert_string(source)
     checkmate::assert_string(out_dir, null.ok = TRUE)
-    p <- methods::new("reconstParam")
-    p$embedding_size <- as.integer(embedding_size)
-    p$num_epochs <- as.integer(num_epochs)
-    p$batch_size <- as.integer(batch_size)
-    p$lr <- lr
-    p$weight_decay <- weight_decay
-    p$l_lambda <- l_lambda
-    p$dropout <- dropout
-    p$leaky_slope <- leaky_slope
-    p$threshold <- threshold
-    p$train_split <- train_split
-    if (!is.null(min_genes_per_cell)) {
-        p$min_genes_per_cell <- as.integer(min_genes_per_cell)
-    }
-    if (!is.null(min_cells_per_gene)) {
-        p$min_cells_per_gene <- as.integer(min_cells_per_gene)
-    }
-    p$normalize_target_sum <- normalize_target_sum
-    p$seed <- as.integer(seed)
-    p$device <- device
-    p$num_threads <- as.integer(num_threads)
-    p$source <- source
-    p$out_dir <- out_dir
-    p
+    newParam("reconstParam", embedding_size = as.integer(embedding_size),
+        num_epochs = as.integer(num_epochs),
+        batch_size = as.integer(batch_size),
+        min_genes_per_cell = if (!is.null(min_genes_per_cell))
+            as.integer(min_genes_per_cell),
+        min_cells_per_gene = if (!is.null(min_cells_per_gene))
+            as.integer(min_cells_per_gene),
+        seed = as.integer(seed), num_threads = as.integer(num_threads))
 }
 
 #' @rdname reconstParam
 #' @exportClass reconstParam
 setClass("reconstParam", contains = "analyzeParam")
+
+setMethod("paramInfo", "reconstParam", function(x, ...) declareParam(
+    method = "reconst", label = "ReconST",
+    description = paste(
+        "A gene panel for targeted spatial transcriptomics, chosen by",
+        "reconstructing a reference (Lu et al. 2025).")))
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("reconstParam"), function(x, ...) {
@@ -129,7 +119,6 @@ setMethod("methodCitation", signature("reconstParam"), function(x, ...) {
 #'   selected features, the spatial reconstruction loss with all features and
 #'   with the selected ones, and the device used; `out_dir` is where
 #'   ReconST's files are.
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "reconstParam"),
     function(x, param, reference, verbose = FALSE, ...) {
         if (missing(reference)) {

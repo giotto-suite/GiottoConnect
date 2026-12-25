@@ -1,7 +1,7 @@
 Package: GiottoConnect
 Type: Package
 Title: Giotto Interoperability and External Tool Connections
-Version: 0.1.0
+Version: 0.1.2
 Authors@R: person("Giotto Suite Team", role = c("aut", "cre"),
     email = "giottosuite@gmail.com")
 Description: Interoperability between Giotto and other single-cell and
@@ -16,7 +16,8 @@ BugReports: https://github.com/giotto-suite/GiottoConnect/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
-    GiottoClass (>= 0.8.9),
+    GiottoClass (>= 0.8.24),
+    GiottoGenerics (>= 0.2.0),
     GiottoUtils (>= 0.2.11),
     data.table (>= 1.14.0),
     Matrix,
@@ -53,6 +54,7 @@ Suggests:
 Remotes:
     giotto-suite/GiottoUtils@dev,
     giotto-suite/GiottoClass@dev,
+    giotto-suite/GiottoGenerics@dev,
     giotto-suite/GiottoDisk@dev
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.0.0

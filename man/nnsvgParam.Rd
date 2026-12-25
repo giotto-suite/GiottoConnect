@@ -69,7 +69,7 @@ intercept column), e.g. \code{model.matrix(~ cell_type)}}
 A \code{nnsvgParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:analyzeData]{GiottoClass::analyzeData()}} that run nnSVG (Weber et al.
+Parameters for \code{\link[GiottoGenerics:analyzeData]{GiottoGenerics::analyzeData()}} that run nnSVG (Weber et al.
 2023), which finds spatially variable genes by fitting a nearest-neighbor
 Gaussian process to each gene and testing it against a model without
 spatial terms (likelihood ratio test). nnSVG is a Bioconductor package,
@@ -79,7 +79,7 @@ install it with \code{BiocManager::install("nnSVG")}.
 \details{
 \code{analyzeData(x, param, spatial_locs, X)} returns a \code{data.table}
 with one row per feature and the columns of the spatial autocorrelation
-family (\code{GiottoClass::spatAutoCorParam-class}): \code{feats}, \code{statistic}
+family (\code{GiottoGenerics::spatAutoCorParam-class}): \code{feats}, \code{statistic}
 (nnSVG's likelihood ratio statistic), \code{p.value} and \code{adj.p.value} (BH).
 nnSVG's other columns follow: the fitted \code{sigma.sq} (spatial variance),
 \code{tau.sq} (nonspatial variance), \code{phi} (length scale), \code{loglik},

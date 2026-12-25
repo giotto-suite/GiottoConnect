@@ -7,7 +7,7 @@
 #' @title nnSVG parameters
 #' @name nnsvgParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run nnSVG (Weber et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run nnSVG (Weber et al.
 #' 2023), which finds spatially variable genes by fitting a nearest-neighbor
 #' Gaussian process to each gene and testing it against a model without
 #' spatial terms (likelihood ratio test). nnSVG is a Bioconductor package,
@@ -40,17 +40,20 @@ nnsvgParam <- function(n_neighbors = 10L, order = c("AMMD", "Sum_coords"),
     order <- match.arg(order)
     checkmate::assert_count(n_threads, positive = TRUE)
     checkmate::assert_int(seed, null.ok = TRUE)
-    p <- methods::new("nnsvgParam")
-    p$n_neighbors <- as.integer(n_neighbors)
-    p$order <- order
-    p$n_threads <- as.integer(n_threads)
-    p$seed <- if (!is.null(seed)) as.integer(seed)
-    p
+    newParam("nnsvgParam", n_neighbors = as.integer(n_neighbors),
+        n_threads = as.integer(n_threads),
+        seed = if (!is.null(seed)) as.integer(seed))
 }
 
 #' @rdname nnsvgParam
 #' @exportClass nnsvgParam
 setClass("nnsvgParam", contains = "spatAutoCorParam")
+
+setMethod("paramInfo", "nnsvgParam", function(x, ...) declareParam(
+    method = "nnsvg", label = "nnSVG",
+    description = paste(
+        "Spatially variable genes by nearest-neighbour Gaussian processes",
+        "(Weber et al. 2023).")))
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
@@ -73,7 +76,7 @@ setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
 #'   intercept column), e.g. `model.matrix(~ cell_type)`
 #' @details `analyzeData(x, param, spatial_locs, X)` returns a `data.table`
 #'   with one row per feature and the columns of the spatial autocorrelation
-#'   family (`GiottoClass::spatAutoCorParam-class`): `feats`, `statistic`
+#'   family (`GiottoGenerics::spatAutoCorParam-class`): `feats`, `statistic`
 #'   (nnSVG's likelihood ratio statistic), `p.value` and `adj.p.value` (BH).
 #'   nnSVG's other columns follow: the fitted `sigma.sq` (spatial variance),
 #'   `tau.sq` (nonspatial variance), `phi` (length scale), `loglik`,
@@ -82,7 +85,6 @@ setMethod("methodCitation", signature("nnsvgParam"), function(x, ...) {
 #'   the statistic).
 #'   `mean`, `var` and `spcov` are computed from `x`, as nnSVG does for the
 #'   `logcounts` of a `SpatialExperiment`.
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
     function(x, param, spatial_locs, X = NULL, verbose = TRUE, ...) {
         package_check("nnSVG", repository = "Bioc")
@@ -144,7 +146,6 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "nnsvgParam"),
 #'   object, give `feats` to read only those (GiottoDisk warns when many are
 #'   read).
 #'   [runNnSVG()] also writes the results to the feature metadata.
-#' @export
 setMethod("analyzeData", signature(x = "giotto", param = "nnsvgParam"),
     function(x, param, spat_unit = NULL, feat_type = NULL,
     expression_values = NULL, spat_loc_name = "raw", feats = NULL,

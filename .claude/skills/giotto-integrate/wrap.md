@@ -22,9 +22,11 @@ Run it twice on a few features without a seed. If results differ, add a
 
 ## Step 2: the three pieces
 
-1. **Param.** `<name>Param()` returns `methods::new("<name>Param", ...)`;
-   `setClass("<name>Param", contains = "<verb>Param")`. Pick the verb by what
-   the tool returns:
+1. **Param.** `setClass("<name>Param", contains = "<verb>Param")`, and a
+   constructor `<name>Param()` that checks its arguments and ends with
+   `newParam("<name>Param", ...)`: every argument goes into the `param` list,
+   and `...` there takes coerced values (`k = as.integer(k)`). Pick the verb
+   by what the tool returns:
 
    | Verb | Returns |
    |---|---|
@@ -38,8 +40,8 @@ Run it twice on a few features without a seed. If results differ, add a
    of the verb's base class, and return the family's result columns plus the
    tool's own (`R/tool-nnsvg.R` and `R/tool-sparkx.R` extend
    `spatAutoCorParam`). `markersParam` (MAST) and `cccParam` (CellChat) have
-   no shared result table yet; their tools return their own columns. Only family classes defined in GiottoClass can be
-   extended here; GiottoConnect does not import Giotto.
+   no shared result table yet; their tools return their own columns. Only family classes defined in GiottoGenerics can
+   be extended here; GiottoConnect does not import Giotto.
 
    A spatial domain tool (labels that use the spatial network or grid)
    extends `spatialDomainParam`, which carries the `param` list and the
@@ -51,6 +53,19 @@ Run it twice on a few features without a seed. If results differ, add a
    (`spatialAutoCor(param = )`, `findSpatialDomains(param = )`), also add a
    method on `giotto` that only reads the tool's inputs and returns the
    table (`R/tool-nnsvg.R`, `R/tool-bayesspace.R`).
+
+   **Declare it** after the `setClass()`, so GiottoLens, agents and family
+   selectors (`spatAutoCorParam(method = "<name>")`) find it:
+   ```r
+   setMethod("paramInfo", "<name>Param", function(x, ...) declareParam(
+       method = "<name>", label = "<Tool>",
+       description = "<what it does, one or two sentences> (<paper>)."))
+   ```
+   What a declaration needs is GiottoGenerics' rule (`?validateParam`):
+   the constructor, called with no arguments, returns the class with its
+   arguments kept in the `param` list; arguments without a default go in
+   `spec = list(required = ...)`. Add `expect_giotto_param("<name>Param")`
+   to the tool's tests.
 2. **Verb method.**
    `setMethod("analyzeData", signature(x = "<data class>", param = "<name>Param"), ...)`.
    It takes plain data (matrix, data.frame), calls the tool and **returns**

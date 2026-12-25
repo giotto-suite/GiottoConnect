@@ -101,7 +101,7 @@ preprocessing (giotto method)}
 A \code{bayesspaceParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:clusterData]{GiottoClass::clusterData()}} that run BayesSpace (Zhao et
+Parameters for \code{\link[GiottoGenerics:clusterData]{GiottoGenerics::clusterData()}} that run BayesSpace (Zhao et
 al. 2021), which clusters spots of array-based spatial transcriptomics
 (Visium, ST, Visium HD bins) with a Bayesian model whose Potts prior
 favours the same cluster for neighbouring spots. BayesSpace is a

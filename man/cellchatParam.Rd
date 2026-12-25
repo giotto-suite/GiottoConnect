@@ -110,7 +110,7 @@ coordinates, rows in the column order of \code{x}}
 A \code{cellchatParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:analyzeData]{GiottoClass::analyzeData()}} that run CellChat (Jin et al.
+Parameters for \code{\link[GiottoGenerics:analyzeData]{GiottoGenerics::analyzeData()}} that run CellChat (Jin et al.
 2021) and its spatial mode from CellChat v2 (Jin et al. 2025), which infers
 cell-cell communication between cell groups from the expression of
 ligands, receptors and their cofactors (CellChatDB), with spatial

@@ -16,7 +16,7 @@
 #' @title CellChat parameters
 #' @name cellchatParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run CellChat (Jin et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run CellChat (Jin et al.
 #' 2021) and its spatial mode from CellChat v2 (Jin et al. 2025), which infers
 #' cell-cell communication between cell groups from the expression of
 #' ligands, receptors and their cofactors (CellChatDB), with spatial
@@ -103,35 +103,21 @@ cellchatParam <- function(species = c("mouse", "human", "zebrafish"),
     checkmate::assert_number(ratio, lower = 0, null.ok = TRUE)
     checkmate::assert_number(center_distance, lower = 0, null.ok = TRUE)
     checkmate::assert_number(tol, lower = 0, null.ok = TRUE)
-    p <- methods::new("cellchatParam", param = list(...))
-    p$species <- species
-    p$db_search <- db_search
-    p$non_protein <- non_protein
-    p$type <- type
-    p$trim <- trim
-    p$population_size <- population_size
-    p$variable_both <- variable_both
-    p$thresh_p <- thresh_p
-    p$do_fast <- do_fast
-    p$nboot <- as.integer(nboot)
-    p$seed <- as.integer(seed)
-    p$min_cells <- as.integer(min_cells)
-    p$thresh <- thresh
-    p$distance_use <- distance_use
-    p$interaction_range <- interaction_range
-    p$scale_distance <- scale_distance
-    p$k_min <- as.integer(k_min)
-    p$contact_dependent <- contact_dependent
-    p$contact_range <- contact_range
-    p$ratio <- ratio
-    p$center_distance <- center_distance
-    p$tol <- tol
-    p
+    newParam("cellchatParam", nboot = as.integer(nboot),
+        seed = as.integer(seed), min_cells = as.integer(min_cells),
+        k_min = as.integer(k_min))
 }
 
 #' @rdname cellchatParam
 #' @exportClass cellchatParam
 setClass("cellchatParam", contains = "cccParam")
+
+setMethod("paramInfo", "cellchatParam", function(x, ...) declareParam(
+    method = "cellchat", label = "CellChat",
+    description = paste(
+        "Cell-cell communication between groups from ligand and receptor",
+        "expression, optionally limited by distance (Jin et al. 2021,",
+        "2025).")))
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("cellchatParam"), function(x, ...) {
@@ -168,7 +154,6 @@ setMethod("methodCitation", signature("cellchatParam"), function(x, ...) {
 #'   Its attributes are `pathways` (the pathway-level table), `cellchat`
 #'   (the CellChat object, for CellChat's plotting functions) and
 #'   `spatial_factors` (the `ratio` and `tol` used; `NULL` when non-spatial).
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "cellchatParam"),
     function(x, param, cell_type, spatial_locs = NULL, ...) {
         package_check("CellChat", repository = "github:jinworks/CellChat")

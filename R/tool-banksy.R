@@ -7,7 +7,7 @@
 #' @title BANKSY parameters
 #' @name banksyParam
 #' @description
-#' Parameters for [GiottoClass::reduceData()] that run BANKSY (Singhal et al.
+#' Parameters for [GiottoGenerics::reduceData()] that run BANKSY (Singhal et al.
 #' 2024) through the Bioconductor package \pkg{Banksy}: each cell's values are
 #' joined by the mean (and, with `compute_agf = TRUE`, the azimuthal
 #' gradient) of its spatial neighbours, weighted by `lambda`, and reduced by
@@ -43,18 +43,19 @@ banksyParam <- function(lambda = 0.8, k_geom = 15L, npcs = 20L,
     checkmate::assert_count(npcs, positive = TRUE)
     checkmate::assert_flag(compute_agf)
     checkmate::assert_count(seed)
-    p <- methods::new("banksyParam", param = list())
-    p$lambda <- lambda
-    p$k_geom <- as.integer(k_geom)
-    p$npcs <- as.integer(npcs)
-    p$compute_agf <- compute_agf
-    p$seed <- as.integer(seed)
-    p
+    newParam("banksyParam", k_geom = as.integer(k_geom),
+        npcs = as.integer(npcs), seed = as.integer(seed))
 }
 
 #' @rdname banksyParam
 #' @exportClass banksyParam
 setClass("banksyParam", contains = "reduceParam")
+
+setMethod("paramInfo", "banksyParam", function(x, ...) declareParam(
+    method = "banksy", label = "BANKSY",
+    description = paste(
+        "Each cell's values joined with its spatial neighbours' and",
+        "reduced, for spatial domains (Singhal et al. 2024).")))
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("banksyParam"), function(x, ...) {
@@ -75,7 +76,6 @@ setMethod("methodCitation", signature("banksyParam"), function(x, ...) {
 #' @details `reduceData(x, param, spatial_locs = )` returns a list with `u`
 #'   (cells x `npcs` BANKSY PCs) and `se`, the `SpatialExperiment` Banksy
 #'   worked on (for `Banksy::clusterBanksy()`).
-#' @export
 setMethod("reduceData", signature(x = "ANY", param = "banksyParam"),
     function(x, param, ..., spatial_locs) {
         package_check(c("SpatialExperiment", "Banksy"),

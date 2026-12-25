@@ -7,7 +7,7 @@
 #' @title Scrublet parameters
 #' @name scrubletParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run Scrublet (Wolock,
+#' Parameters for [GiottoGenerics::analyzeData()] that run Scrublet (Wolock,
 #' Lopez and Klein 2019), which detects doublets by simulating them from pairs
 #' of observed cells and scoring each cell by the share of simulated doublets
 #' among its nearest neighbors. It is meant for single-cell data, not for spots
@@ -45,20 +45,20 @@ scrubletParam <- function(expected_doublet_rate = 0.06, min_counts = 1L,
     checkmate::assert_count(n_prin_comps, positive = TRUE)
     checkmate::assert_number(threshold, lower = 0, upper = 1, null.ok = TRUE)
     checkmate::assert_int(seed)
-    p <- methods::new("scrubletParam")
-    p$expected_doublet_rate <- expected_doublet_rate
-    p$min_counts <- as.integer(min_counts)
-    p$min_cells <- as.integer(min_cells)
-    p$min_gene_variability_pctl <- min_gene_variability_pctl
-    p$n_prin_comps <- as.integer(n_prin_comps)
-    p$threshold <- threshold
-    p$seed <- as.integer(seed)
-    p
+    newParam("scrubletParam", min_counts = as.integer(min_counts),
+        min_cells = as.integer(min_cells),
+        n_prin_comps = as.integer(n_prin_comps), seed = as.integer(seed))
 }
 
 #' @rdname scrubletParam
 #' @exportClass scrubletParam
 setClass("scrubletParam", contains = "analyzeParam")
+
+setMethod("paramInfo", "scrubletParam", function(x, ...) declareParam(
+    method = "scrublet", label = "Scrublet",
+    description = paste(
+        "Doublet scores for single-cell data, from simulated doublets",
+        "among each cell's neighbours (Wolock et al. 2019).")))
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("scrubletParam"), function(x, ...) {
@@ -78,7 +78,6 @@ setMethod("methodCitation", signature("scrubletParam"), function(x, ...) {
 #' @details `analyzeData(x, param)` returns a `data.table` with one row per
 #'   cell: `cell_ID`, `doublet_score` and `doublet` (Scrublet's call, `NA`
 #'   when there is no `threshold` and Scrublet could not set one).
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "scrubletParam"),
     function(x, param, verbose = FALSE, ...) {
         if (is.null(colnames(x))) colnames(x) <- paste0("cell_", seq_len(ncol(x)))

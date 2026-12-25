@@ -1,3 +1,16 @@
+# GiottoConnect 0.1.2
+
+## Changes
+- Each tool param declares itself with a GiottoGenerics `paramInfo()` method, so tools that list engines (GiottoLens, agents) find it and family selectors such as `spatAutoCorParam(method = "sparkx")` can make it. `expect_giotto_param()` checks a param's declaration in tests.
+- Tool param constructors build their objects with GiottoGenerics `newParam()`. Extra arguments passed through `...` (CellChat, ONTraC) now come after the named ones in the `param` list.
+- The verbs and param families are imported from GiottoGenerics, which GiottoClass no longer re-exports.
+- Its verb methods are no longer exported: exporting them also exported the generics. Dispatch is unchanged.
+
+# GiottoConnect 0.1.1
+
+## Changes
+- Requires GiottoClass 0.8.24, whose verb generics and param families come from GiottoGenerics. Reinstall GiottoConnect after upgrading GiottoClass: its methods are not found until it is rebuilt.
+
 # GiottoConnect 0.1.0
 
 ## Breaking changes

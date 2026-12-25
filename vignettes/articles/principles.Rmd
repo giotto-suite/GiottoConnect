@@ -87,7 +87,7 @@ hint), never in `Imports`.
 
 1. A `<tool>Param()` constructor and class, with a `methodCitation()` method
    returning the paper as a `utils::bibentry()`.
-2. A method on one of GiottoClass's analysis verbs (`analyzeData()`,
+2. A method on one of the analysis verbs in GiottoGenerics (`analyzeData()`,
    `reduceData()`, `clusterData()`, ...) that runs the tool on a matrix.
 3. `run<Tool>()`, which reads from the `giotto` object, calls the method, stores
    the results with the setters and records the param:

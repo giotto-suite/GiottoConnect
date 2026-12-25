@@ -7,7 +7,7 @@
 #' @title SPARK-X parameters
 #' @name sparkxParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run SPARK-X (Zhu, Sun and
+#' Parameters for [GiottoGenerics::analyzeData()] that run SPARK-X (Zhu, Sun and
 #' Zhou 2021), which finds spatially variable genes with a non-parametric
 #' covariance test between each gene's counts and spatial kernels built from
 #' the locations. It scales to hundreds of thousands of cells. SPARK-X is part
@@ -32,15 +32,18 @@
 sparkxParam <- function(option = c("mixture", "single"), n_cores = 1L) {
     option <- match.arg(option)
     checkmate::assert_count(n_cores, positive = TRUE)
-    p <- methods::new("sparkxParam")
-    p$option <- option
-    p$n_cores <- as.integer(n_cores)
-    p
+    newParam("sparkxParam", n_cores = as.integer(n_cores))
 }
 
 #' @rdname sparkxParam
 #' @exportClass sparkxParam
 setClass("sparkxParam", contains = "spatAutoCorParam")
+
+setMethod("paramInfo", "sparkxParam", function(x, ...) declareParam(
+    method = "sparkx", label = "SPARK-X",
+    description = paste(
+        "Spatially variable genes by a non-parametric covariance test;",
+        "scales to many cells (Zhu et al. 2021).")))
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("sparkxParam"), function(x, ...) {
@@ -64,12 +67,11 @@ setMethod("methodCitation", signature("sparkxParam"), function(x, ...) {
 #' @param verbose show SPARK-X's progress messages
 #' @details `analyzeData(x, param, spatial_locs, X)` returns a `data.table`
 #'   with one row per tested feature and the columns of the spatial
-#'   autocorrelation family (`GiottoClass::spatAutoCorParam-class`): `feats`,
+#'   autocorrelation family (`GiottoGenerics::spatAutoCorParam-class`): `feats`,
 #'   `statistic` (`NA`: SPARK-X combines several kernels and reports no single
 #'   statistic), `p.value`, the combined p-value over the kernels, and
 #'   `adj.p.value`, adjusted with Benjamini-Yekutieli, as SPARK-X reports
 #'   them. SPARK-X leaves out cells and features without counts.
-#' @export
 setMethod("analyzeData", signature(x = "allMatrix", param = "sparkxParam"),
     function(x, param, spatial_locs, X = NULL, verbose = FALSE, ...) {
         package_check("SPARK", repository = "github:xzhoulab/SPARK")
@@ -118,7 +120,6 @@ setMethod("analyzeData", signature(x = "allMatrix", param = "sparkxParam"),
 #'   object, give `feats` to read only those (GiottoDisk warns when many are
 #'   read).
 #'   [runSparkX()] also writes the results to the feature metadata.
-#' @export
 setMethod("analyzeData", signature(x = "giotto", param = "sparkxParam"),
     function(x, param, spat_unit = NULL, feat_type = NULL,
     expression_values = NULL, spat_loc_name = "raw", feats = NULL,

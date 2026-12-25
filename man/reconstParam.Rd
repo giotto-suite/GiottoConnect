@@ -80,7 +80,7 @@ the same kind of feature IDs as \code{x}}
 A \code{reconstParam} object.
 }
 \description{
-Parameters for \code{\link[GiottoClass:analyzeData]{GiottoClass::analyzeData()}} that run ReconST (Lu et al.
+Parameters for \code{\link[GiottoGenerics:analyzeData]{GiottoGenerics::analyzeData()}} that run ReconST (Lu et al.
 2025), which selects a gene panel for targeted spatial transcriptomics: an
 autoencoder with a feature-screening layer is trained to reconstruct a
 reference (such as scRNA-seq), and features whose learned weight reaches

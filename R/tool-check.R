@@ -153,6 +153,28 @@ expect_giotto_method <- function(...) {
     invisible(res)
 }
 
+#' @title Check a param declaration
+#' @name expect_giotto_param
+#' @description The \pkg{testthat} expectation for
+#' [GiottoGenerics::validateParam()]: fails, listing the problems, unless the
+#' param class declares itself with a `paramInfo()` method and can be made
+#' the way tools make it. It checks the param alone; [checkGiottoMethod()]
+#' checks a run on a giotto object.
+#' @param class name of the param class
+#' @returns the problems, invisibly
+#' @examples
+#' \dontrun{
+#' expect_giotto_param("nnsvgParam")
+#' }
+#' @export
+expect_giotto_param <- function(class) {
+    package_check("testthat", repository = "CRAN")
+    problems <- GiottoGenerics::validateParam(class)
+    testthat::expect(!length(problems), paste0("'", class, "': ",
+        paste(problems, collapse = "; ")))
+    invisible(problems)
+}
+
 .check_coverage <- function(g, fam, keys) {
     su <- keys$spat_unit
     n <- length(spatIDs(g, spat_unit = su))

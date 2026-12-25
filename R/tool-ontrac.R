@@ -9,7 +9,7 @@
 #' @title ONTraC parameters
 #' @name ontracParam
 #' @description
-#' Parameters for [GiottoClass::analyzeData()] that run ONTraC (Wang et al.
+#' Parameters for [GiottoGenerics::analyzeData()] that run ONTraC (Wang et al.
 #' 2025), which builds niche trajectories with a graph neural network on
 #' cell-type composition of each cell's neighbourhood. ONTraC is a Python
 #' package; it is installed in a cached environment the first time it runs
@@ -54,31 +54,24 @@ ontracParam <- function(k = 6L, n_neighbors = 50L, n_local = 20L,
     device <- match.arg(device)
     checkmate::assert_string(version)
     checkmate::assert_string(out_dir, null.ok = TRUE)
-    p <- methods::new("ontracParam", param = list(...))
-    p$k <- as.integer(k)
-    p$n_neighbors <- as.integer(n_neighbors)
-    p$n_local <- as.integer(n_local)
-    p$epochs <- as.integer(epochs)
-    p$patience <- as.integer(patience)
-    p$min_epochs <- as.integer(min_epochs)
-    p$lr <- lr
-    p$hidden_feats <- as.integer(hidden_feats)
-    p$n_gcn_layers <- as.integer(n_gcn_layers)
-    p$modularity_loss_weight <- modularity_loss_weight
-    p$purity_loss_weight <- purity_loss_weight
-    p$regularization_loss_weight <- regularization_loss_weight
-    p$beta <- beta
-    p$seed <- as.integer(seed)
-    p$device <- device
-    p$n_cpu <- as.integer(n_cpu)
-    p$version <- version
-    p$out_dir <- out_dir
-    p
+    newParam("ontracParam", k = as.integer(k),
+        n_neighbors = as.integer(n_neighbors), n_local = as.integer(n_local),
+        epochs = as.integer(epochs), patience = as.integer(patience),
+        min_epochs = as.integer(min_epochs),
+        hidden_feats = as.integer(hidden_feats),
+        n_gcn_layers = as.integer(n_gcn_layers), seed = as.integer(seed),
+        n_cpu = as.integer(n_cpu))
 }
 
 #' @rdname ontracParam
 #' @exportClass ontracParam
 setClass("ontracParam", contains = "analyzeParam")
+
+setMethod("paramInfo", "ontracParam", function(x, ...) declareParam(
+    method = "ontrac", label = "ONTraC",
+    description = paste(
+        "Niche trajectories from the cell-type composition of each",
+        "neighbourhood, by a graph neural network (Wang et al. 2025).")))
 
 # the paper, shown once per session and listed by objCitations()
 setMethod("methodCitation", signature("ontracParam"), function(x, ...) {
@@ -100,7 +93,6 @@ setMethod("methodCitation", signature("ontracParam"), function(x, ...) {
 #'   column per niche cluster (`NicheCluster_0`, ...). Its attributes
 #'   `niche_clusters` (each cluster's NT score), `connectivity` (cluster x
 #'   cluster) and `out_dir` hold the niche-level results.
-#' @export
 setMethod("analyzeData", signature(x = "data.frame", param = "ontracParam"),
     function(x, param, ...) {
         need <- c("cell_ID", "sdimx", "sdimy", "cell_type")
